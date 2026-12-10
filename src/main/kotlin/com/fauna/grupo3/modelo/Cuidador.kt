@@ -10,5 +10,6 @@ data class Cuidador(
     val nombre: String,
     val especialidad: String,
     val experiencia: Int,
-    val tarifa: Double
+    val tarifa: Double,
+    var foto: String? = null
 )
