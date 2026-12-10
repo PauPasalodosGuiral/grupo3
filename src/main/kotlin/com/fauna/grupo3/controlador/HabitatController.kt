@@ -1,47 +1,45 @@
 package com.fauna.grupo3.controlador
 
+/**
+ * - Autor: Jonathan Rosa Aledón
+ * - Entidad: Habitat
+ * - Grupo: 3
+ */
+
 import com.fauna.grupo3.modelo.Habitat
 import com.fauna.grupo3.servicio.HabitatService
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.ModelAttribute
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
 
-/**
- * Autor: Jonathan Rosa
- * Entidad: Habitat
- * Grupo: 3
- */
 @Controller
 class HabitatController(private val habitatService: HabitatService) {
 
-    // 1. LISTAR HÁBITATS
+    // 1. LISTAR
     @GetMapping("/habitats")
     fun listarHabitats(model: Model): String {
         model.addAttribute("habitats", habitatService.listar())
-        return "habitats" // Nombre de la vista HTML (habitats.html)
+        return "habitats"
     }
 
-    // 2. DETALLE DE UN HÁBITAT
+    // 2. DETALLE
     @GetMapping("/habitat/{id_habitat}")
     fun verHabitat(@PathVariable id_habitat: Int, model: Model): String {
         val habitat = habitatService.buscar(id_habitat) ?: return "errorHabitat"
         model.addAttribute("habitat", habitat)
-        return "detalleHabitat" // Nombre de la vista HTML de detalle
+        return "detalleHabitat"
     }
 
-    // 3. FORMULARIO NUEVO HÁBITAT (pasa un objeto vacío con ID 0 y valores por defecto)
+    // 3. FORMULARIO NUEVO HÁBITAT (pasa un objeto vacío con ID 0)
     @GetMapping("/habitats/nuevo")
     fun nuevoHabitat(model: Model): String {
-        val habitatVacio = Habitat(
-            id_habitat = 0,
-            nombre = "",
-            clima = "",
-            altitud_media = 0,
-            temperatura_media = 0.0
-        )
+        val habitatVacio = Habitat(0, "", "", 0, 0.0, null)
         model.addAttribute("habitat", habitatVacio)
         model.addAttribute("titulo", "Nuevo Hábitat")
-        return "formHabitat" // Nombre de la vista HTML del formulario
+        return "formHabitat"
     }
 
     // 4. FORMULARIO EDITAR HÁBITAT (pasa el objeto existente)
@@ -50,7 +48,7 @@ class HabitatController(private val habitatService: HabitatService) {
         val habitat = habitatService.buscar(id_habitat) ?: return "redirect:/habitats"
         model.addAttribute("habitat", habitat)
         model.addAttribute("titulo", "Editar Hábitat")
-        return "formHabitat" // Reutiliza la misma vista de formulario
+        return "formHabitat"
     }
 
     // 5. PROCESAR GUARDADO (Sirve tanto para crear como para editar)
