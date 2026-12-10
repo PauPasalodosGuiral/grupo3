@@ -11,5 +11,6 @@ package com.fauna.grupo3.modelo
         val nombre: String,
         val clima: String,
         val altitud_media: Int,
-        val temperatura_media: Double
+        val temperatura_media: Double,
+        val foto: String? = null
     )

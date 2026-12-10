@@ -1,114 +1,119 @@
 package com.fauna.grupo3.repositorio
 
-import com.fauna.grupo3.modelo.Habitat
-import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
-import com.github.doyaaaaaken.kotlincsv.dsl.csvWriter
-import org.springframework.stereotype.Repository
-import java.io.File
-import java.nio.file.Files
-import java.nio.file.Path
-
 /**
- * Autor: Jonathan Rosa
- * Entidad: Habitats
- * Grupo:3
+ * - Autor: Jonathan Rosa Aledón
+ * - Entidad: Habitat
+ * - Grupo: 3
  */
+
+import com.fauna.grupo3.modelo.Habitat
+import org.springframework.jdbc.core.simple.JdbcClient
+import org.springframework.jdbc.support.GeneratedKeyHolder
+import org.springframework.stereotype.Repository
+
 @Repository
-class HabitatRepository {
+class HabitatRepository(private val jdbcClient: JdbcClient) {
 
-    private val ruta: Path = Path.of("src/main/resources/data/habitats.csv")
-
-    private val habitats: MutableList<Habitat> = cargarCSV().toMutableList()
-
-    private fun cargarCSV(): List<Habitat> {
-        val lista = mutableListOf<Habitat>()
-
-        if (!Files.isReadable(ruta)) {
-            println("Aviso: No se pudo leer el fichero en la ruta: $ruta")
-            return lista
-        }
-
-        try {
-            val reader = csvReader { delimiter = ';' }
-            val filas: List<Map<String, String>> = reader.readAllWithHeader(ruta.toFile())
-
-            for (fila in filas) {
-                try {
-                    val idHabitat = fila["id_habitat"]?.trim()?.toInt()!!
-                    val nombre = fila["nombre"]?.trim()!!
-                    val clima = fila["clima"]?.trim()!!
-                    val altitudMedia = fila["altitud_media"]?.trim()?.toInt()!!
-                    val temperaturaMedia = fila["temperatura_media"]?.trim()?.replace(',', '.')?.toDouble()!!
-
-                    lista.add(Habitat(idHabitat, nombre, clima, altitudMedia, temperaturaMedia))
-                } catch (e: Exception) {
-                    println("Fila inválida omitida: $fila")
-                }
-            }
-        } catch (e: Exception) {
-            println("Error al cargar el archivo CSV: ${e.message}")
-        }
-
-        return lista
+    // 1. SELECT: Obtener todos los hábitats
+    fun leerTodosHabitats(): MutableList<Habitat?> {
+        val sql = """
+            SELECT id_habitat, nombre, clima, altitud_media, temperatura_media, foto
+            FROM habitats
+            ORDER BY id_habitat
+        """
+        return jdbcClient.sql(sql)
+            .query(Habitat::class.java)
+            .list()
+            .toMutableList()
     }
 
-    private fun guardarEnCSV() {
-        fun guardarEnCSV() {
-            try {
-                val fichero: File = ruta.toFile()
-                val filasParaEscribir = mutableListOf<List<String>>()
-
-                // Encabezados corregidos con guiones bajos para que coincidan con cargarCSV()
-                filasParaEscribir.add(listOf("id_habitat", "nombre", "clima", "altitud_media", "temperatura_media"))
-
-                // Datos
-                for (habitat in habitats) {
-                    filasParaEscribir.add(
-                        listOf(
-                            habitat.id_habitat.toString(),
-                            habitat.nombre,
-                            habitat.clima,
-                            habitat.altitud_media.toString(),
-                            habitat.temperatura_media.toString()
-                        )
-                    )
-                }
-
-                csvWriter { delimiter = ';' }.writeAll(filasParaEscribir, fichero)
-            } catch (e: Exception) {
-                println("Error al guardar en el archivo CSV: ${e.message}")
-            }
-        }
+    // 2. SELECT: Buscar por ID utilizando parámetros con nombre (:id)
+    fun buscarPorID(id: Int): Habitat? {
+        val sql = """
+            SELECT id_habitat, nombre, clima, altitud_media, temperatura_media, foto
+            FROM habitats
+            WHERE id_habitat = :id
+        """
+        return jdbcClient.sql(sql)
+            .param("id", id)
+            .query(Habitat::class.java)
+            .optional()
+            .orElse(null)
     }
 
-    fun leerTodosHabitats(): List<Habitat> = habitats
-    fun buscarPorID(id: Int): Habitat? = habitats.find { it.id_habitat == id }
+    // 3. INSERT: Crear un nuevo hábitat (devuelve el hábitat con el ID generado)
+    fun crear(habitat: Habitat): Habitat {
+        val sql = """
+            INSERT INTO habitats (nombre, clima, altitud_media, temperatura_media, foto)
+            VALUES (:nombre, :clima, :altitud_media, :temperatura_media, :foto)
+        """
+        val keyHolder = GeneratedKeyHolder()
+        jdbcClient.sql(sql)
+            .param("nombre", habitat.nombre)
+            .param("clima", habitat.clima)
+            .param("altitud_media", habitat.altitud_media)
+            .param("temperatura_media", habitat.temperatura_media)
+            .param("foto", habitat.foto)
+            .update(keyHolder)
+        return habitat.copy(id_habitat = keyHolder.key?.toInt() ?: 0)
+    }
 
-    fun guardarHabitat(habitat: Habitat): Habitat {
-        val habitatAGuardar: Habitat
-        val index = habitats.indexOfFirst { it.id_habitat == habitat.id_habitat }
+    // 4. UPDATE: Modificar un hábitat existente
+    fun actualizar(habitat: Habitat): Int {
+        val sql = """
+            UPDATE habitats
+            SET nombre = :nombre,
+                clima = :clima,
+                altitud_media = :altitud_media,
+                temperatura_media = :temperatura_media,
+                foto = :foto
+            WHERE id_habitat = :id
+        """
+        return jdbcClient.sql(sql)
+            .param("nombre", habitat.nombre)
+            .param("clima", habitat.clima)
+            .param("altitud_media", habitat.altitud_media)
+            .param("temperatura_media", habitat.temperatura_media)
+            .param("foto", habitat.foto)
+            .param("id", habitat.id_habitat)
+            .update()
+    }
 
-        if (index != -1) {
-            habitats[index] = habitat
-            habitatAGuardar = habitat
+    // 5. DELETE: Borrar por ID
+    fun borrarPorId(id: Int): Int {
+        val sql = "DELETE FROM habitats WHERE id_habitat = :id"
+        return jdbcClient.sql(sql)
+            .param("id", id)
+            .update()
+    }
+
+    // 6. Método que usa HabitatService: crea si el ID es 0, actualiza si no
+    fun guardarHabitat(habitat: Habitat): Habitat =
+        if (habitat.id_habitat == 0) {
+            crear(habitat)
         } else {
-            val nuevoId = if (habitat.id_habitat > 0 && buscarPorID(habitat.id_habitat) == null) {
-                habitat.id_habitat
-            } else {
-                (habitats.maxOfOrNull { it.id_habitat } ?: 0) + 1
-            }
-            habitatAGuardar = habitat.copy(id_habitat = nuevoId)
-            habitats.add(habitatAGuardar)
+            actualizar(habitat)
+            habitat
         }
 
-        guardarEnCSV()
+    // 7. Apoyo para la carga inicial del CSV
+    fun contar(): Int =
+        jdbcClient.sql("SELECT COUNT(*) FROM habitats")
+            .query(Int::class.java)
+            .single()
 
-        return habitatAGuardar
-    }
-    fun borrarPorId(idHabitat: Int) {
-        val eliminado = habitats.removeAll { it.id_habitat == idHabitat }
-        if (eliminado) {
-            guardarEnCSV()
-        }
+    fun insertarConId(habitat: Habitat): Int {
+        val sql = """
+            INSERT INTO habitats (id_habitat, nombre, clima, altitud_media, temperatura_media, foto)
+            VALUES (:id, :nombre, :clima, :altitud_media, :temperatura_media, :foto)
+        """
+        return jdbcClient.sql(sql)
+            .param("id", habitat.id_habitat)
+            .param("nombre", habitat.nombre)
+            .param("clima", habitat.clima)
+            .param("altitud_media", habitat.altitud_media)
+            .param("temperatura_media", habitat.temperatura_media)
+            .param("foto", habitat.foto)
+            .update()
     }
 }
