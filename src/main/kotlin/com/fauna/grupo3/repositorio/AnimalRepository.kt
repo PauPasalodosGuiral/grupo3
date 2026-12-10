@@ -7,108 +7,79 @@ package com.fauna.grupo3.repositorio
  */
 
 import com.fauna.grupo3.modelo.Animal
-import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
-import com.github.doyaaaaaken.kotlincsv.dsl.csvWriter
+import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
-import java.io.File
-import java.nio.file.Files
-import java.nio.file.Path
 
 @Repository
-class AnimalRepository {
+class AnimalRepository(private val jdbcClient: JdbcClient) {
 
-    private val ruta: Path = Path.of("src/main/resources/data/animales.csv")
-
-    private val animales: MutableList<Animal> = cargarCSV().toMutableList()
-
-    private fun cargarCSV(): List<Animal> {
-        val lista = mutableListOf<Animal>()
-
-        if (!Files.isReadable(ruta)) {
-            println("Aviso: No se pudo leer el fichero en la ruta: $ruta")
-            return lista
-        }
-
-        try {
-            val reader = csvReader { delimiter = ';' }
-            val filas: List<Map<String, String>> = reader.readAllWithHeader(ruta.toFile())
-
-            for (fila in filas) {
-                try {
-                    val idAnimal = fila["id_animal"]?.trim()?.toInt()!!
-                    val nombre = fila["nombre"]?.trim()!!
-                    val origen = fila["origen"]?.trim()!!
-                    val esperanzaVida = fila["esperanza_vida"]?.trim()?.toInt()!!
-                    val pesoMedio = fila["peso_medio"]?.trim()?.replace(',', '.')?.toDouble()!!
-
-                    lista.add(Animal(idAnimal, nombre, origen, esperanzaVida, pesoMedio))
-                } catch (e: Exception) {
-                    println("Fila inválida omitida: $fila")
-                }
-            }
-        } catch (e: Exception) {
-            println("Error al cargar el archivo CSV: ${e.message}")
-        }
-
-        return lista
+    // 1. SELECT: Obtener todos los animales
+    fun leerTodosAnimales(): MutableList<Animal?> {
+        val sql = """
+            SELECT id_animal, nombre, origen, esperanza_vida, peso_medio, foto 
+            FROM animales
+        """
+        return jdbcClient.sql(sql)
+            .query(Animal::class.java)
+            .list()
+            .toMutableList()
     }
 
-    private fun guardarEnCSV() {
-        try {
-            val fichero: File = ruta.toFile()
-            val filasParaEscribir = mutableListOf<List<String>>()
-
-            // Encabezados
-            filasParaEscribir.add(listOf("id_animal", "nombre", "origen", "esperanza_vida", "peso_medio"))
-
-            // Datos
-            for (animal in animales) {
-                filasParaEscribir.add(
-                    listOf(
-                        animal.id_animal.toString(),
-                        animal.nombre,
-                        animal.origen,
-                        animal.esperanza_vida.toString(),
-                        animal.peso_medio.toString()
-                    )
-                )
-            }
-
-            csvWriter { delimiter = ';' }.writeAll(filasParaEscribir, fichero)
-        } catch (e: Exception) {
-            println("Error al guardar en el archivo CSV: ${e.message}")
-        }
+    // 2. SELECT: Buscar por ID utilizando parámetros con nombre (:id)
+    fun buscarPorID(id: Int): Animal? {
+        val sql = """
+            SELECT id_animal, nombre, origen, esperanza_vida, peso_medio, foto 
+            FROM animales 
+            WHERE id_animal = :id
+        """
+        return jdbcClient.sql(sql)
+            .param("id", id)
+            .query(Animal::class.java)
+            .optional()
+            .orElse(null)
     }
 
-
-    fun leerTodosAnimales(): List<Animal> = animales
-    fun buscarPorID(id: Int): Animal? = animales.find { it.id_animal == id }
-
-    fun guardarAnimal(animal: Animal): Animal {
-        val animalAGuardar: Animal
-        val index = animales.indexOfFirst { it.id_animal == animal.id_animal }
-
-        if (index != -1) {
-            animales[index] = animal
-            animalAGuardar = animal
-        } else {
-            val nuevoId = if (animal.id_animal > 0 && buscarPorID(animal.id_animal) == null) {
-                animal.id_animal
-            } else {
-                (animales.maxOfOrNull { it.id_animal } ?: 0) + 1
-            }
-            animalAGuardar = animal.copy(id_animal = nuevoId)
-            animales.add(animalAGuardar)
-        }
-
-        guardarEnCSV()
-
-        return animalAGuardar
+    // 3. INSERT: Crear un nuevo animal
+    fun crear(animal: Animal): Int {
+        val sql = """
+            INSERT INTO animales (nombre, origen, esperanza_vida, peso_medio, foto) 
+            VALUES (:nombre, :origen, :esperanza_vida, :peso_medio, :foto)
+        """
+        return jdbcClient.sql(sql)
+            .param("nombre", animal.nombre)
+            .param("origen", animal.origen)
+            .param("esperanza_vida", animal.esperanza_vida)
+            .param("peso_medio", animal.peso_medio)
+            .param("foto", animal.foto)
+            .update() // Devuelve el número de filas afectadas
     }
-    fun borrarPorId(idAnimal: Int) {
-        val eliminado = animales.removeAll { it.id_animal == idAnimal }
-        if (eliminado) {
-            guardarEnCSV()
-        }
+
+    // 4. UPDATE: Modificar un animal existente
+    fun actualizar(animal: Animal): Int {
+        val sql = """
+            UPDATE animales 
+            SET nombre = :nombre, 
+                origen = :origen, 
+                esperanza_vida = :esperanza_vida, 
+                peso_medio = :peso_medio, 
+                foto = :foto 
+            WHERE id_animal = :id
+        """
+        return jdbcClient.sql(sql)
+            .param("nombre", animal.nombre)
+            .param("origen", animal.origen)
+            .param("esperanza_vida", animal.esperanza_vida)
+            .param("peso_medio", animal.peso_medio)
+            .param("foto", animal.foto)
+            .param("id", animal.id_animal)
+            .update()
+    }
+
+    // 5. DELETE: Borrar por ID
+    fun borrarPorId(idAnimal: Int): Int {
+        val sql = "DELETE FROM animales WHERE id_animal = :id"
+        return jdbcClient.sql(sql)
+            .param("id", idAnimal)
+            .update()
     }
 }

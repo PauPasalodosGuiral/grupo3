@@ -10,5 +10,6 @@ data class Animal(
     val nombre: String,
     val origen: String,
     val esperanza_vida: Int,
-    val peso_medio: Double
+    val peso_medio: Double,
+    var foto: String? = null
 )

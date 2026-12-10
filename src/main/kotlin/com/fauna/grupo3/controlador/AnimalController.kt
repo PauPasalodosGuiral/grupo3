@@ -6,13 +6,14 @@ package com.fauna.grupo3.controlador
  * - Grupo: 3
  */
 
-
-import org.springframework.ui.Model
 import com.fauna.grupo3.modelo.Animal
 import com.fauna.grupo3.servicio.AnimalService
 import org.springframework.stereotype.Controller
+import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.ModelAttribute
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
 
 @Controller
 class AnimalController(private val animalService: AnimalService) {
@@ -35,7 +36,7 @@ class AnimalController(private val animalService: AnimalService) {
     // 3. FORMULARIO NUEVO ANIMAL (pasa un objeto vacío con ID 0)
     @GetMapping("/animales/nuevo")
     fun nuevoAnimal(model: Model): String {
-        val animalVacio = Animal(0, "", "", 0, 0.0)
+        val animalVacio = Animal(0, "", "", 0, 0.0, "")
         model.addAttribute("animal", animalVacio)
         model.addAttribute("titulo", "Nuevo Animal")
         return "formAnimal"

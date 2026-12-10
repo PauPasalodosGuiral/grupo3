@@ -12,9 +12,20 @@ import org.springframework.stereotype.Service
 
 @Service
 class AnimalService(private val animalRepository: AnimalRepository) {
-    fun listar(): List<Animal> = animalRepository.leerTodosAnimales()
-    fun buscar(id: Int): Animal? = animalRepository.buscarPorID(id)
-    fun guardar(animal: Animal): Animal = animalRepository.guardarAnimal(animal)
-    fun borrar(id: Int) {animalRepository.borrarPorId(id)}
 
+    fun listar(): MutableList<Animal?> = animalRepository.leerTodosAnimales()
+
+    fun buscar(id: Int): Animal? = animalRepository.buscarPorID(id)
+
+    fun guardar(animal: Animal) {
+        if (animal.id_animal == null || animal.id_animal == 0) {
+            animalRepository.crear(animal)
+        } else {
+            animalRepository.actualizar(animal)
+        }
+    }
+
+    fun borrar(id: Int) {
+        animalRepository.borrarPorId(id)
+    }
 }
