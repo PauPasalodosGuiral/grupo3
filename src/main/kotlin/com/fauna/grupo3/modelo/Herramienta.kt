@@ -1,10 +1,10 @@
 package com.fauna.grupo3.modelo
 
 data class Herramienta(
-    val id: Int? = null,
+    val id_herramienta: Int? = null,
     val nombre: String,
     val tipo: String,
-    val horasDisponibles: Int,
+    val horas_Disponibles: Int,
     val precio: Double,
     var foto: String? = null
 )

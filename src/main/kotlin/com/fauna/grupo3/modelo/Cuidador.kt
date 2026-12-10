@@ -6,7 +6,7 @@
 package com.fauna.grupo3.modelo
 
 data class Cuidador(
-    val id: Int,
+    val id_cuidador: Int,
     val nombre: String,
     val especialidad: String,
     val experiencia: Int,

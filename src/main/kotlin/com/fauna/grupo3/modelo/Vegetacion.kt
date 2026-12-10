@@ -5,10 +5,10 @@ package com.fauna.grupo3.modelo
  * Grupo: 3
  */
 data class Vegetacion (
-    val idVegetacion: Int,
+    val id_vegetacion: Int,
     val nombre: String,
     val tipo: String,
-    val alturaMedia: Int,
-    val coberturaMedia: Double,
+    val altura_media: Int,
+    val cobertura_media: Double,
     val foto: String? = null
 )
