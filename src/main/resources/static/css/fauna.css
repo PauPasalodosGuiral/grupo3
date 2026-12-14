@@ -383,3 +383,11 @@ th.acciones { text-align: right; }
     .datos > div { border-right: 0; border-bottom: 1.5px solid rgba(18, 38, 27, .16); }
     .datos > div:last-child { border-bottom: 0; }
 }
+
+.panel-pau { --sec: var(--mango); }
+.panel-jonathan { --sec: var(--laguna); }
+.panel-izan { --sec: var(--hibisco); }
+.panel-comidas { --sec: var(--hibisco); }
+.panel-vegetacion { --sec: var(--mango); }
+.grupo-titulo { margin: 2.2rem 0 1rem; font-size: 1.4rem; }
+.grupo-titulo:first-of-type { margin-top: 1rem; }
