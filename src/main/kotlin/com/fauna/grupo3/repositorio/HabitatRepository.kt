@@ -118,8 +118,8 @@ class HabitatRepository(private val jdbcClient: JdbcClient) {
             .update()
     }
 
-    // 8. SELECT para el informe PDF de animales por hábitat
-    fun obtenerAnimalesHabitat(idHabitat: Int): List<PdfAnimalEnHabitat> {
+    // 8. SELECT para el informe PDF con TODOS los animales asignados a hábitats
+    fun obtenerTodosAnimalesHabitatsParaPdf(): List<PdfAnimalEnHabitat> {
         val sql = """
             SELECT 
                 h.nombre AS nombre_habitat,
@@ -129,15 +129,13 @@ class HabitatRepository(private val jdbcClient: JdbcClient) {
                 a.esperanza_vida AS esperanza_vida,
                 a.peso_medio AS peso_medio,
                 ah.fecha_ingreso AS fecha_ingreso
-            FROM habitats h
-            JOIN animales_habitats ah ON h.id_habitat = ah.id_habitat
+            FROM animales_habitats ah
+            JOIN habitats h ON ah.id_habitat = h.id_habitat
             JOIN animales a ON ah.id_animal = a.id_animal
-            WHERE h.id_habitat = :idHabitat
-            ORDER BY a.nombre ASC
+            ORDER BY h.nombre ASC, a.nombre ASC
         """.trimIndent()
 
         return jdbcClient.sql(sql)
-            .param("idHabitat", idHabitat)
             .query(PdfAnimalEnHabitat::class.java)
             .list()
             .filterNotNull()

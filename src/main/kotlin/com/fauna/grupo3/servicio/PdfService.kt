@@ -14,7 +14,7 @@ import java.io.ByteArrayOutputStream
 @Service
 class PdfService {
 
-    fun generarInformeAnimalesHabitat(lista: List<PdfAnimalEnHabitat>): ByteArrayInputStream {
+    fun generarInformeAnimalesHabitats(lista: List<PdfAnimalEnHabitat>): ByteArrayInputStream {
         val document = Document(PageSize.A4)
         val out = ByteArrayOutputStream()
 
@@ -54,12 +54,11 @@ class PdfService {
             celdaTitulo.border = Rectangle.NO_BORDER
             celdaTitulo.verticalAlignment = Element.ALIGN_MIDDLE
 
-            val titulo = Paragraph("LISTADO DE FAUNA POR HÁBITAT", fuenteTitulo)
+            val titulo = Paragraph("INFORME DE ANIMALES Y HÁBITATS", fuenteTitulo)
             titulo.alignment = Element.ALIGN_LEFT
             celdaTitulo.addElement(titulo)
 
-            val infoHabitat = if (lista.isNotEmpty()) "${lista[0].nombreHabitat} (Clima: ${lista[0].clima})" else "Sin registros"
-            val subtitulo = Paragraph("Hábitat: $infoHabitat", fuenteSubtitulo)
+            val subtitulo = Paragraph("Listado completo de fauna asignada por hábitat", fuenteSubtitulo)
             subtitulo.alignment = Element.ALIGN_LEFT
             subtitulo.spacingBefore = 4f
             celdaTitulo.addElement(subtitulo)
@@ -67,15 +66,16 @@ class PdfService {
             tablaCabecera.addCell(celdaTitulo)
             document.add(tablaCabecera)
 
-            // 3. TABLA CON 5 COLUMNAS
-            val tabla = PdfPTable(5)
+            // 3. TABLA CON 6 COLUMNAS (Incluye Hábitat y Clima)
+            val tabla = PdfPTable(6)
             tabla.widthPercentage = 100f
-            tabla.setWidths(floatArrayOf(2.3f, 2.1f, 1.5f, 1.6f, 1.8f))
+            tabla.setWidths(floatArrayOf(2.0f, 1.5f, 2.0f, 1.7f, 1.3f, 1.6f))
 
             val columnas = listOf(
+                "Hábitat" to Element.ALIGN_LEFT,
+                "Clima" to Element.ALIGN_LEFT,
                 "Animal" to Element.ALIGN_LEFT,
                 "Origen" to Element.ALIGN_LEFT,
-                "Esp. Vida" to Element.ALIGN_RIGHT,
                 "Peso Medio" to Element.ALIGN_RIGHT,
                 "Fecha Ingreso" to Element.ALIGN_CENTER
             )
@@ -94,18 +94,21 @@ class PdfService {
             var sumaPesos = 0.0
 
             for (item in lista) {
-                val celdaNombre = PdfPCell(Phrase(item.nombreAnimal, fuenteCelda))
-                celdaNombre.setPadding(5f)
-                tabla.addCell(celdaNombre)
+                val celdaHabitat = PdfPCell(Phrase(item.nombreHabitat, fuenteCelda))
+                celdaHabitat.setPadding(5f)
+                tabla.addCell(celdaHabitat)
+
+                val celdaClima = PdfPCell(Phrase(item.clima, fuenteCelda))
+                celdaClima.setPadding(5f)
+                tabla.addCell(celdaClima)
+
+                val celdaAnimal = PdfPCell(Phrase(item.nombreAnimal, fuenteCelda))
+                celdaAnimal.setPadding(5f)
+                tabla.addCell(celdaAnimal)
 
                 val celdaOrigen = PdfPCell(Phrase(item.origen, fuenteCelda))
                 celdaOrigen.setPadding(5f)
                 tabla.addCell(celdaOrigen)
-
-                val celdaVida = PdfPCell(Phrase("${item.esperanzaVida} años", fuenteCelda))
-                celdaVida.horizontalAlignment = Element.ALIGN_RIGHT
-                celdaVida.setPadding(5f)
-                tabla.addCell(celdaVida)
 
                 val celdaPeso = PdfPCell(Phrase(String.format("%.2f kg", item.pesoMedio), fuenteCelda))
                 celdaPeso.horizontalAlignment = Element.ALIGN_RIGHT
@@ -123,9 +126,9 @@ class PdfService {
             document.add(tabla)
 
             // 5. RESUMEN / TOTALES AL PIE
-            val totalAnimales = lista.size
-            val pesoPromedioGlobal = if (totalAnimales > 0) sumaPesos / totalAnimales else 0.0
-            val textoResumen = "\nTotal de animales registrados: $totalAnimales  |  Peso promedio: ${String.format("%.2f kg", pesoPromedioGlobal)}"
+            val totalRegistros = lista.size
+            val pesoPromedioGlobal = if (totalRegistros > 0) sumaPesos / totalRegistros else 0.0
+            val textoResumen = "\nTotal de asignaciones: $totalRegistros  |  Peso promedio: ${String.format("%.2f kg", pesoPromedioGlobal)}"
 
             val resumen = Paragraph(
                 textoResumen,

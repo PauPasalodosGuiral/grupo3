@@ -11,7 +11,6 @@ import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
 
@@ -63,31 +62,14 @@ class PdfController(
         return "redirect:/animales-habitats"
     }
 
-    // 5. Formulario para generar PDF -> templates/formPdfAnimalesHabitats.html
-    @GetMapping("/animales-habitats/informe-form")
-    fun mostrarFormularioPdf(model: Model): String {
-        model.addAttribute("habitats", habitatRepository.leerTodosHabitats().filterNotNull())
-        return "formPdfAnimalesHabitats"
-    }
-
-    // 6. Descargar PDF desde el formulario
-    @GetMapping("/habitats/descargar-pdf")
-    fun descargarPdfDesdeFormulario(@RequestParam idHabitat: Int): ResponseEntity<InputStreamResource> {
-        return generarRespuestaPdf(idHabitat)
-    }
-
-    // 7. Descargar PDF directo desde la tabla
-    @GetMapping("/habitats/{id}/informe-pdf")
-    fun descargarInformePdfHabitat(@PathVariable("id") idHabitat: Int): ResponseEntity<InputStreamResource> {
-        return generarRespuestaPdf(idHabitat)
-    }
-
-    private fun generarRespuestaPdf(idHabitat: Int): ResponseEntity<InputStreamResource> {
-        val datosInforme = habitatRepository.obtenerAnimalesHabitat(idHabitat)
-        val pdfStream = pdfService.generarInformeAnimalesHabitat(datosInforme)
+    // 5. Descargar PDF con TODOS los elementos de animales_habitats
+    @GetMapping("/animales-habitats/informe-pdf")
+    fun descargarInformePdfCompleto(): ResponseEntity<InputStreamResource> {
+        val datosInforme = habitatRepository.obtenerTodosAnimalesHabitatsParaPdf()
+        val pdfStream = pdfService.generarInformeAnimalesHabitats(datosInforme)
 
         val headers = HttpHeaders()
-        headers.add("Content-Disposition", "attachment; filename=informe_habitat_$idHabitat.pdf")
+        headers.add("Content-Disposition", "attachment; filename=informe_animales_habitats.pdf")
 
         return ResponseEntity
             .ok()

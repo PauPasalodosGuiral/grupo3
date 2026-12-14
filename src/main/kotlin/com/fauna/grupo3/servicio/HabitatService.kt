@@ -29,8 +29,8 @@ class HabitatService(private val habitatRepository: HabitatRepository) {
     fun borrar(id: Int) {
         habitatRepository.borrarPorId(id)
     }
-    fun obtenerAnimalesDeUnHabitat(idHabitat: Int): List<PdfAnimalEnHabitat> {
-        return habitatRepository.obtenerAnimalesHabitat(idHabitat)
+    fun obtenerAnimalesDeUnHabitat(): List<PdfAnimalEnHabitat> {
+        return habitatRepository.obtenerTodosAnimalesHabitatsParaPdf()
     }
     fun leerTodosHabitats(): List<Habitat> {
         return habitatRepository.leerTodosHabitats().filterNotNull()

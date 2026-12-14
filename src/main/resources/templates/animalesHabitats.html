@@ -28,7 +28,7 @@
             <p class="sub"><span th:text="${relaciones.size()}">0</span> asignaciones registradas</p>
         </div>
         <div style="display: flex; gap: 10px;">
-            <a href="/animales-habitats/informe-form" class="btn">Generar PDF</a>
+            <a th:href="@{/animales-habitats/informe-pdf}" class="btn">Generar PDF</a>
             <a href="/animales-habitats/nuevo" class="btn btn-solid">Añadir relación</a>
         </div>
     </section>
@@ -51,7 +51,6 @@
                 <td th:text="${rel.origen}">África</td>
                 <td th:text="${rel.fechaIngreso}">2026-12-14</td>
                 <td class="acciones">
-                    <a th:href="@{/habitats/{id}/informe-pdf(id=${rel.idHabitat})}" class="btn btn-sm btn-sec">PDF Hábitat</a>
                     <a th:href="@{/animales-habitats/borrar(idAnimal=${rel.idAnimal}, idHabitat=${rel.idHabitat})}"
                        class="btn btn-sm btn-peligro"
                        onclick="return confirm('¿Estás seguro de quitar este animal del hábitat?')">Borrar</a>
