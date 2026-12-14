@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asignar Vegetación a Hábitat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght,wdth@12..96,700..800,75..100&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/fauna.css}">
+</head>
+<body data-sec="habitats">
+<header class="bar">
+    <a class="logo" href="/">Fauna</a>
+    <nav aria-label="Secciones">
+        <a href="/animales">Animales</a>
+        <a href="/comidas">Comidas</a>
+        <a href="/habitats">Hábitats</a>
+        <a href="/vegetaciones">Vegetación</a>
+        <a href="/cuidadores">Cuidadores</a>
+        <a href="/herramientas">Herramientas</a>
+    </nav>
+</header>
+<main class="wrap estrecho">
+    <div class="form-caja">
+        <div class="portada">
+            <h1>Asignar vegetación a hábitat</h1>
+        </div>
+        <form th:action="@{/habitats-vegetacion/guardar}" method="post">
+            <div class="campo">
+                <label for="idHabitat">Hábitat</label>
+                <select id="idHabitat" name="idHabitat" required>
+                    <option value="" disabled selected>Selecciona un hábitat...</option>
+                    <option th:each="h : ${habitats}" th:value="${h.id_habitat}" th:text="${h.nombre}">Sabana</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="idVegetacion">Vegetación</label>
+                <select id="idVegetacion" name="idVegetacion" required>
+                    <option value="" disabled selected>Selecciona una vegetación...</option>
+                    <option th:each="v : ${vegetaciones}" th:value="${v.id_vegetacion}" th:text="${v.nombre}">Acacia</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="porcentajePresencia">Porcentaje de presencia (%)</label>
+                <input type="number" id="porcentajePresencia" name="porcentajePresencia" min="0" max="100" step="0.1" required>
+            </div>
+
+            <div class="form-acciones">
+                <a href="/habitats-vegetacion" class="btn">Cancelar</a>
+                <button type="submit" class="btn btn-solid">Guardar relación</button>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>
