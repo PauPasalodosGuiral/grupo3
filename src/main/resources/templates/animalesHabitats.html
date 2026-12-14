@@ -3,57 +3,70 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Animales ↔ Hábitats</title>
+    <title>Animales y Hábitats</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght,wdth@12..96,700..800,75..100&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/fauna.css}">
 </head>
-<body data-sec="rel-cielo">
+<body data-sec="animales">
 <header class="bar">
     <a class="logo" href="/">Fauna</a>
-    <nav aria-label="Secciones"><a href="/animales">Animales</a><a href="/comidas">Comidas</a><a href="/habitats">Hábitats</a><a href="/vegetaciones">Vegetación</a><a href="/cuidadores">Cuidadores</a><a href="/herramientas">Herramientas</a></nav>
+    <nav aria-label="Secciones">
+        <a href="/animales">Animales</a>
+        <a href="/comidas">Comidas</a>
+        <a href="/habitats">Hábitats</a>
+        <a href="/vegetaciones">Vegetación</a>
+        <a href="/cuidadores">Cuidadores</a>
+        <a href="/herramientas">Herramientas</a>
+    </nav>
 </header>
 <main class="wrap">
     <section class="portada">
         <div>
             <h1>Animales ↔ Hábitats</h1>
-            <p class="sub">Fecha de ingreso de cada animal en su hábitat · <span th:text="${animalesHabitats.size()}">0</span> registros</p>
+            <p class="sub"><span th:text="${relaciones.size()}">0</span> asignaciones registradas</p>
         </div>
-        <a href="/animales-habitats/nuevo" class="btn btn-solid">Añadir relación</a>
+        <div style="display: flex; gap: 10px;">
+            <a href="/animales-habitats/informe-form" class="btn">Generar PDF</a>
+            <a href="/animales-habitats/nuevo" class="btn btn-solid">Añadir relación</a>
+        </div>
     </section>
 
-    <div th:if="${animalesHabitats.size() > 0}" class="tabla-caja">
-        <table class="tabla-rel">
+    <div th:if="${relaciones.size() > 0}" class="tabla-caja">
+        <table>
             <thead>
             <tr>
-                <th>Animal</th>
                 <th>Hábitat</th>
+                <th>Animal</th>
+                <th>Origen</th>
                 <th>Fecha de ingreso</th>
                 <th class="acciones">Acciones</th>
             </tr>
             </thead>
             <tbody>
-            <tr th:each="r : ${animalesHabitats}">
-                <td th:text="${r.nombre_animal}">Animal</td>
-                <td th:text="${r.nombre_habitat}">Hábitat</td>
-                <td th:text="${r.fecha_ingreso}">Fecha de ingreso</td>
+            <tr th:each="rel : ${relaciones}">
+                <td th:text="${rel.nombreHabitat}">Sabana</td>
+                <td th:text="${rel.nombreAnimal}">León</td>
+                <td th:text="${rel.origen}">África</td>
+                <td th:text="${rel.fechaIngreso}">2026-12-14</td>
                 <td class="acciones">
-                    <a th:href="@{/animales-habitats/editar/{a}/{b}(a=${r.id_animal},b=${r.id_habitat})}" class="btn btn-sm">Editar</a>
-                    <a th:href="@{/animales-habitats/borrar/{a}/{b}(a=${r.id_animal},b=${r.id_habitat})}" class="btn btn-sm btn-peligro"
-                       onclick="return confirm('¿Estás seguro de borrar esta relación?')">Borrar</a>
+                    <a th:href="@{/habitats/{id}/informe-pdf(id=${rel.idHabitat})}" class="btn btn-sm btn-sec">PDF Hábitat</a>
+                    <a th:href="@{/animales-habitats/borrar(idAnimal=${rel.idAnimal}, idHabitat=${rel.idHabitat})}"
+                       class="btn btn-sm btn-peligro"
+                       onclick="return confirm('¿Estás seguro de quitar este animal del hábitat?')">Borrar</a>
                 </td>
             </tr>
             </tbody>
         </table>
     </div>
 
-    <div th:unless="${animalesHabitats.size() > 0}" class="vacio">
-        No hay relaciones registradas todavía.
+    <div th:unless="${relaciones.size() > 0}" class="vacio">
+        No se han encontrado animales asignados a hábitats en el sistema.
     </div>
 
     <div class="pie">
-        <a href="/pau.html" class="btn">Volver</a>
+        <a href="/menu.html" class="btn">Volver al menú</a>
     </div>
 </main>
 </body>

@@ -32,4 +32,7 @@ class HabitatService(private val habitatRepository: HabitatRepository) {
     fun obtenerAnimalesDeUnHabitat(idHabitat: Int): List<PdfAnimalEnHabitat> {
         return habitatRepository.obtenerAnimalesHabitat(idHabitat)
     }
+    fun leerTodosHabitats(): List<Habitat> {
+        return habitatRepository.leerTodosHabitats().filterNotNull()
+    }
 }

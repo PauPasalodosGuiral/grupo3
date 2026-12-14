@@ -28,4 +28,8 @@ class AnimalService(private val animalRepository: AnimalRepository) {
     fun borrar(id: Int) {
         animalRepository.borrarPorId(id)
     }
+    // En AnimalService.kt (o donde te marque la línea en rojo)
+    fun obtenerTodos(): List<Animal> {
+        return animalRepository.leerTodosAnimales().filterNotNull()
+    }
 }

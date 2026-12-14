@@ -1,9 +1,9 @@
 package com.fauna.grupo3.repositorio
 
 /**
-- - Autor: Jonathan Rosa Aledón
-- - Entidad: Habitat
-- - Grupo: 3
+ * - Autor: Jonathan Rosa Aledón
+ * - Entidad: Habitat
+ * - Grupo: 3
  */
 
 import com.fauna.grupo3.modelo.Habitat
@@ -141,5 +141,59 @@ class HabitatRepository(private val jdbcClient: JdbcClient) {
             .query(PdfAnimalEnHabitat::class.java)
             .list()
             .filterNotNull()
+    }
+
+    // Data class auxiliar para mostrar la tabla intermedia en la vista HTML
+    data class RelacionAnimalHabitat(
+        val idAnimal: Int,
+        val idHabitat: Int,
+        val nombreAnimal: String,
+        val origen: String,
+        val nombreHabitat: String,
+        val fechaIngreso: String
+    )
+
+    // 9. Listar relaciones actuales para la tabla HTML
+    fun listarRelacionesAnimalesHabitats(): List<RelacionAnimalHabitat> {
+        val sql = """
+            SELECT 
+                ah.id_animal AS id_animal,
+                ah.id_habitat AS id_habitat,
+                a.nombre AS nombre_animal,
+                a.origen AS origen,
+                h.nombre AS nombre_habitat,
+                ah.fecha_ingreso AS fecha_ingreso
+            FROM animales_habitats ah
+            JOIN animales a ON ah.id_animal = a.id_animal
+            JOIN habitats h ON ah.id_habitat = h.id_habitat
+            ORDER BY h.nombre ASC, a.nombre ASC
+        """.trimIndent()
+
+        return jdbcClient.sql(sql)
+            .query(RelacionAnimalHabitat::class.java)
+            .list()
+            .filterNotNull()
+    }
+
+    // 10. Guardar o actualizar relación animal - hábitat
+    fun asignarAnimalAHabitat(idAnimal: Int, idHabitat: Int, fechaIngreso: String) {
+        val sql = """
+            INSERT OR REPLACE INTO animales_habitats (id_animal, id_habitat, fecha_ingreso)
+            VALUES (:idAnimal, :idHabitat, :fechaIngreso)
+        """.trimIndent()
+        jdbcClient.sql(sql)
+            .param("idAnimal", idAnimal)
+            .param("idHabitat", idHabitat)
+            .param("fechaIngreso", fechaIngreso)
+            .update()
+    }
+
+    // 11. Quitar relación animal - hábitat
+    fun quitarAnimalDeHabitat(idAnimal: Int, idHabitat: Int) {
+        val sql = "DELETE FROM animales_habitats WHERE id_animal = :idAnimal AND id_habitat = :idHabitat"
+        jdbcClient.sql(sql)
+            .param("idAnimal", idAnimal)
+            .param("idHabitat", idHabitat)
+            .update()
     }
 }
