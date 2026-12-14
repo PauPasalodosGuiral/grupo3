@@ -7,6 +7,7 @@ package com.fauna.grupo3.controlador
  */
 
 import com.fauna.grupo3.modelo.Cuidador
+import com.fauna.grupo3.modelo.PdfHabitatCuidador
 import com.fauna.grupo3.repositorio.HabitatRepository
 import com.fauna.grupo3.servicio.PdfService
 import com.lowagie.text.Element
@@ -97,27 +98,21 @@ class HabitatCuidadorController(
     // 5. DESCARGAR PDF con TODAS las asignaciones hábitat - cuidador (color coral)
     @GetMapping("/habitats-cuidadores/informe-pdf")
     fun descargarInformePdf(): ResponseEntity<InputStreamResource> {
-        class Fila(
-            val habitat: String, val clima: String, val cuidador: String,
-            val especialidad: String, val tarifa: Double, val turno: String
-        )
-
         val datos = jdbcClient.sql("""
-            SELECT h.nombre AS nombre_habitat, h.clima AS clima,
-                   c.nombre AS nombre_cuidador, c.especialidad AS especialidad,
-                   c.tarifa AS tarifa, hc.turno AS turno
+            SELECT h.nombre AS nombre_habitat,
+                   h.clima AS clima,
+                   c.nombre AS nombre_cuidador,
+                   c.especialidad AS especialidad,
+                   c.tarifa AS tarifa,
+                   hc.turno AS turno
             FROM habitats_cuidadores hc
             JOIN habitats h ON h.id_habitat = hc.id_habitat
             JOIN cuidadores c ON c.id_cuidador = hc.id_cuidador
             ORDER BY h.nombre ASC, c.nombre ASC
         """.trimIndent())
-            .query { rs, _ ->
-                Fila(
-                    rs.getString("nombre_habitat"), rs.getString("clima"),
-                    rs.getString("nombre_cuidador"), rs.getString("especialidad"),
-                    rs.getDouble("tarifa"), rs.getString("turno")
-                )
-            }.list()
+            .query(PdfHabitatCuidador::class.java)
+            .list()
+            .filterNotNull()
 
         val tarifaPromedio = if (datos.isNotEmpty()) datos.sumOf { it.tarifa } / datos.size else 0.0
 
@@ -128,7 +123,7 @@ class HabitatCuidadorController(
             color = PdfService.CORAL,
             kpis = listOf(
                 "Total Asignaciones" to "${datos.size} registros",
-                "Hábitats Cubiertos" to "${datos.map { it.habitat }.distinct().size} hábitats",
+                "Hábitats Cubiertos" to "${datos.map { it.nombreHabitat }.distinct().size} hábitats",
                 "Tarifa Media" to String.format("%.2f €/h", tarifaPromedio)
             ),
             columnas = listOf(
@@ -141,7 +136,7 @@ class HabitatCuidadorController(
             ),
             filas = datos.map {
                 listOf(
-                    it.habitat, it.clima, it.cuidador, it.especialidad,
+                    it.nombreHabitat, it.clima, it.nombreCuidador, it.especialidad,
                     String.format("%.2f €/h", it.tarifa), it.turno
                 )
             },

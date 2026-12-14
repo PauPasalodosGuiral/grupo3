@@ -2,6 +2,7 @@ package com.fauna.grupo3.controlador
 
 import com.fauna.grupo3.modelo.Animal
 import com.fauna.grupo3.modelo.Cuidador
+import com.fauna.grupo3.modelo.PdfCuidadorAnimal
 import com.fauna.grupo3.servicio.PdfService
 import com.lowagie.text.Element
 import org.springframework.core.io.InputStreamResource
@@ -57,12 +58,20 @@ class CuidadorAnimalController(
     // Descargar PDF con TODAS las asignaciones cuidador - animal (color lima)
     @GetMapping("/cuidadores-animales/informe-pdf")
     fun pdf(): ResponseEntity<InputStreamResource> {
-        val filas = jdbcClient.sql("""SELECT c.nombre AS cuidador, c.especialidad AS especialidad,
-            a.nombre AS animal, a.origen AS origen, ca.tipo_cuidado AS tipo
-            FROM cuidadores_animales ca JOIN cuidadores c ON c.id_cuidador=ca.id_cuidador
-            JOIN animales a ON a.id_animal=ca.id_animal ORDER BY c.nombre, a.nombre""")
-            .query { rs, _ -> listOf(rs.getString("cuidador"), rs.getString("especialidad"),
-                rs.getString("animal"), rs.getString("origen"), rs.getString("tipo")) }.list()
+        val datos = jdbcClient.sql("""
+            SELECT c.nombre AS nombre_cuidador,
+                   c.especialidad AS especialidad,
+                   a.nombre AS nombre_animal,
+                   a.origen AS origen,
+                   ca.tipo_cuidado AS tipo_cuidado
+            FROM cuidadores_animales ca
+            JOIN cuidadores c ON c.id_cuidador = ca.id_cuidador
+            JOIN animales a ON a.id_animal = ca.id_animal
+            ORDER BY c.nombre ASC, a.nombre ASC
+        """.trimIndent())
+            .query(PdfCuidadorAnimal::class.java)
+            .list()
+            .filterNotNull()
 
         val pdfStream = pdfService.generarInforme(
             etiqueta = "INFORME OFICIAL • CUIDADO ANIMAL",
@@ -70,9 +79,9 @@ class CuidadorAnimalController(
             subtitulo = "Tipo de cuidado que recibe cada animal",
             color = PdfService.LIMA,
             kpis = listOf(
-                "Total Asignaciones" to "${filas.size} registros",
-                "Cuidadores Activos" to "${filas.map { it[0] }.distinct().size} cuidadores",
-                "Animales Atendidos" to "${filas.map { it[2] }.distinct().size} animales"
+                "Total Asignaciones" to "${datos.size} registros",
+                "Cuidadores Activos" to "${datos.map { it.nombreCuidador }.distinct().size} cuidadores",
+                "Animales Atendidos" to "${datos.map { it.nombreAnimal }.distinct().size} animales"
             ),
             columnas = listOf(
                 PdfService.ColumnaPdf("CUIDADOR", 2.0f, estilo = PdfService.EstiloCelda.NEGRITA),
@@ -81,7 +90,9 @@ class CuidadorAnimalController(
                 PdfService.ColumnaPdf("ORIGEN", 1.6f),
                 PdfService.ColumnaPdf("CUIDADO", 1.8f, Element.ALIGN_CENTER, PdfService.EstiloCelda.SUAVE)
             ),
-            filas = filas,
+            filas = datos.map {
+                listOf(it.nombreCuidador, it.especialidad, it.nombreAnimal, it.origen, it.tipoCuidado)
+            },
             mensajeVacio = "No hay cuidadores asignados a ningún animal actualmente."
         )
 
