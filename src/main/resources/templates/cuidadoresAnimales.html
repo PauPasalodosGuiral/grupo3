@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Cuidadores y animales</title><link rel="stylesheet" th:href="@{/css/fauna.css}"></head>
+<body data-sec="cuidadores"><header class="bar"><a class="logo" href="/">Fauna</a><nav><a href="/animales">Animales</a><a href="/cuidadores">Cuidadores</a><a href="/herramientas">Herramientas</a></nav></header>
+<main class="wrap"><section class="portada"><div><h1>Cuidadores ↔ Animales</h1><p class="sub"><span th:text="${relaciones.size()}">0</span> asignaciones registradas</p></div><div style="display:flex;gap:10px"><a href="/cuidadores-animales/informe-pdf" class="btn">Generar PDF</a><a href="/cuidadores-animales/nuevo" class="btn btn-solid">Añadir relación</a></div></section>
+<div th:if="${relaciones.size() > 0}" class="tabla-caja"><table><thead><tr><th>Cuidador</th><th>Animal</th><th>Tipo de cuidado</th><th class="acciones">Acciones</th></tr></thead><tbody>
+<tr th:each="rel : ${relaciones}"><td th:text="${rel.nombreCuidador}">Cuidador</td><td th:text="${rel.nombreAnimal}">Animal</td><td th:text="${rel.tipoCuidado}">Alimentación</td><td class="acciones"><a th:href="@{/cuidadores-animales/borrar(idCuidador=${rel.idCuidador},idAnimal=${rel.idAnimal})}" class="btn btn-sm btn-peligro" onclick="return confirm('¿Borrar esta relación?')">Borrar</a></td></tr>
+</tbody></table></div><div th:unless="${relaciones.size() > 0}" class="vacio">No hay cuidadores asignados a animales.</div><div class="pie"><a href="/cuidadores" class="btn">Volver a cuidadores</a></div></main></body></html>

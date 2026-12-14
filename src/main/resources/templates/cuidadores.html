@@ -20,7 +20,7 @@
             <h1>Catálogo de cuidadores</h1>
             <p class="sub"><span th:text="${cuidadores.size()}">0</span> registrados</p>
         </div>
-        <a href="/cuidadores/nuevo" class="btn btn-solid">Añadir cuidador</a>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;"><a href="/cuidadores/nuevo" class="btn btn-solid">Añadir cuidador</a></div>
     </section>
 
     <div th:if="${cuidadores.size() > 0}" class="tabla-caja">

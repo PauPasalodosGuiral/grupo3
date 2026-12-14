@@ -1,6 +1,8 @@
 package com.fauna.grupo3.controlador
 
 import com.fauna.grupo3.modelo.Animal
+import com.fauna.grupo3.modelo.Cuidador
+import com.fauna.grupo3.servicio.CuidadorService
 import com.fauna.grupo3.repositorio.HabitatRepository
 import com.fauna.grupo3.servicio.PdfService
 import org.springframework.core.io.InputStreamResource

@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Asignar cuidador a animal</title><link rel="stylesheet" th:href="@{/css/fauna.css}"></head>
+<body data-sec="cuidadores"><header class="bar"><a class="logo" href="/">Fauna</a><nav><a href="/animales">Animales</a><a href="/cuidadores">Cuidadores</a><a href="/herramientas">Herramientas</a></nav></header>
+<main class="wrap estrecho"><div class="form-caja"><div class="portada"><h1>Asignar cuidador a animal</h1></div><form action="/cuidadores-animales/guardar" method="post">
+<div class="campo"><label for="idCuidador">Cuidador</label><select id="idCuidador" name="idCuidador" required><option value="" disabled selected>Selecciona cuidador...</option><option th:each="c : ${cuidadores}" th:value="${c.id_cuidador}" th:text="${c.nombre}">Cuidador</option></select></div>
+<div class="campo"><label for="idAnimal">Animal</label><select id="idAnimal" name="idAnimal" required><option value="" disabled selected>Selecciona animal...</option><option th:each="a : ${animales}" th:value="${a.id_animal}" th:text="${a.nombre}">Animal</option></select></div>
+<div class="campo"><label for="tipoCuidado">Tipo de cuidado</label><input id="tipoCuidado" name="tipoCuidado" type="text" placeholder="Alimentación, limpieza, revisión médica..." required></div>
+<div class="form-acciones"><a href="/cuidadores-animales" class="btn">Cancelar</a><button type="submit" class="btn btn-solid">Guardar relación</button></div></form></div></main></body></html>

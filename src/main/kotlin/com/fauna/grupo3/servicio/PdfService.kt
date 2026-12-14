@@ -145,3 +145,35 @@ class PdfService {
         return ByteArrayInputStream(out.toByteArray())
     }
 }
+
+    fun generarInformeCuidadores(lista: List<com.fauna.grupo3.modelo.Cuidador>): ByteArrayInputStream {
+        val document = Document(PageSize.A4)
+        val out = ByteArrayOutputStream()
+        try {
+            PdfWriter.getInstance(document, out)
+            document.open()
+            val verde = Color(45, 75, 45)
+            document.add(Paragraph("INFORME DE CUIDADORES", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18f, verde)))
+            document.add(Paragraph("Listado completo de cuidadores registrados", FontFactory.getFont(FontFactory.HELVETICA, 11f, Color.DARK_GRAY)))
+            document.add(Paragraph(" "))
+            val tabla = PdfPTable(5)
+            tabla.widthPercentage = 100f
+            tabla.setWidths(floatArrayOf(0.8f, 2.4f, 2.2f, 1.2f, 1.2f))
+            val cabecera = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10f, Color.WHITE)
+            val celda = FontFactory.getFont(FontFactory.HELVETICA, 9f, Color.BLACK)
+            for (nombre in listOf("ID", "Nombre", "Especialidad", "Experiencia", "Tarifa €/h")) {
+                val c = PdfPCell(Phrase(nombre, cabecera)); c.backgroundColor = Color(67, 110, 67); c.setPadding(6f); tabla.addCell(c)
+            }
+            for (item in lista) {
+                tabla.addCell(Phrase(item.id_cuidador.toString(), celda))
+                tabla.addCell(Phrase(item.nombre, celda))
+                tabla.addCell(Phrase(item.especialidad, celda))
+                tabla.addCell(Phrase(item.experiencia.toString() + " años", celda))
+                tabla.addCell(Phrase(String.format("%.2f", item.tarifa), celda))
+            }
+            document.add(tabla)
+            document.add(Paragraph("\\nTotal de cuidadores: \${lista.size}", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11f, verde)))
+            document.close()
+        } catch (e: Exception) { e.printStackTrace() }
+        return ByteArrayInputStream(out.toByteArray())
+    }
