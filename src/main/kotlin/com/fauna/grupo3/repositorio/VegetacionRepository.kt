@@ -18,20 +18,19 @@ class VegetacionRepository(private val jdbcClient: JdbcClient) {
     fun leerTodasVegetaciones(): MutableList<Vegetacion?> {
         val sql = """
             SELECT id_vegetacion, nombre, tipo, altura_media, cobertura_media, foto
-            FROM vegetaciones
+            FROM vegetacion
             ORDER BY id_vegetacion
         """
         return jdbcClient.sql(sql)
             .query(Vegetacion::class.java)
             .list()
-            .toMutableList()
     }
 
-    // 2. SELECT: Buscar por ID utilizando parámetros con nombre (:id)
+    // 2. SELECT: Buscar por ID
     fun buscarPorID(id: Int): Vegetacion? {
         val sql = """
             SELECT id_vegetacion, nombre, tipo, altura_media, cobertura_media, foto
-            FROM vegetaciones
+            FROM vegetacion
             WHERE id_vegetacion = :id
         """
         return jdbcClient.sql(sql)
@@ -44,7 +43,7 @@ class VegetacionRepository(private val jdbcClient: JdbcClient) {
     // 3. INSERT: Crear nueva vegetación (devuelve el objeto con el ID generado)
     fun crear(vegetacion: Vegetacion): Vegetacion {
         val sql = """
-            INSERT INTO vegetaciones (nombre, tipo, altura_media, cobertura_media, foto)
+            INSERT INTO vegetacion (nombre, tipo, altura_media, cobertura_media, foto)
             VALUES (:nombre, :tipo, :altura_media, :cobertura_media, :foto)
         """
         val keyHolder = GeneratedKeyHolder()
@@ -55,13 +54,13 @@ class VegetacionRepository(private val jdbcClient: JdbcClient) {
             .param("cobertura_media", vegetacion.cobertura_media)
             .param("foto", vegetacion.foto?.ifBlank { null })
             .update(keyHolder)
-        return vegetacion.copy(id_vegetacion = keyHolder.key?.toInt() ?: 0)
+        return vegetacion.copy(id_vegetacion =  keyHolder.key?.toInt() ?: 0)
     }
 
     // 4. UPDATE: Modificar una vegetación existente
     fun actualizar(vegetacion: Vegetacion): Int {
         val sql = """
-            UPDATE vegetaciones
+            UPDATE vegetacion
             SET nombre = :nombre,
                 tipo = :tipo,
                 altura_media = :altura_media,
@@ -81,7 +80,7 @@ class VegetacionRepository(private val jdbcClient: JdbcClient) {
 
     // 5. DELETE: Borrar por ID
     fun borrarPorId(id: Int): Int {
-        val sql = "DELETE FROM vegetaciones WHERE id_vegetacion = :id"
+        val sql = "DELETE FROM vegetacion WHERE id_vegetacion = :id"
         return jdbcClient.sql(sql)
             .param("id", id)
             .update()
