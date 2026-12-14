@@ -37,6 +37,13 @@ body[data-sec="vegetaciones"], .panel-vegetacion                        { --sec:
 .panel-violeta { --sec: var(--violeta); } .panel-lima { --sec: var(--lima); }
 .panel-mango { --sec: var(--mango); }
 
+/* Páginas de tablas intermedias: llevan el color de la tarjeta desde la que se entra */
+body[data-sec="mango"]   { --sec: var(--mango); }
+body[data-sec="lima"]    { --sec: var(--lima); }
+body[data-sec="cielo"]   { --sec: var(--cielo); }
+body[data-sec="violeta"] { --sec: var(--violeta); }
+body[data-sec="coral"]   { --sec: var(--coral); }
+
 /* Cada enlace del menú lleva siempre el color de su sección */
 .bar nav a[href="/animales"]      { --c: var(--mango); }
 .bar nav a[href="/habitats"]      { --c: var(--laguna); }

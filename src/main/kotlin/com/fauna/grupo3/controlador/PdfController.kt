@@ -1,10 +1,9 @@
 package com.fauna.grupo3.controlador
 
 import com.fauna.grupo3.modelo.Animal
-import com.fauna.grupo3.modelo.Cuidador
-import com.fauna.grupo3.servicio.CuidadorService
 import com.fauna.grupo3.repositorio.HabitatRepository
 import com.fauna.grupo3.servicio.PdfService
+import com.lowagie.text.Element
 import org.springframework.core.io.InputStreamResource
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
@@ -64,11 +63,38 @@ class PdfController(
         return "redirect:/animales-habitats"
     }
 
-    // 5. Descargar PDF con TODOS los elementos de animales_habitats
+    // 5. Descargar PDF con TODOS los elementos de animales_habitats (color cielo)
     @GetMapping("/animales-habitats/informe-pdf")
     fun descargarInformePdfCompleto(): ResponseEntity<InputStreamResource> {
-        val datosInforme = habitatRepository.obtenerTodosAnimalesHabitatsParaPdf()
-        val pdfStream = pdfService.generarInformeAnimalesHabitats(datosInforme)
+        val datos = habitatRepository.obtenerTodosAnimalesHabitatsParaPdf()
+        val pesoPromedio = if (datos.isNotEmpty()) datos.sumOf { it.pesoMedio } / datos.size else 0.0
+
+        val pdfStream = pdfService.generarInforme(
+            etiqueta = "INFORME OFICIAL • REGISTRO DE FAUNA",
+            titulo = "Animales y Hábitats",
+            subtitulo = "Distribución completa de ejemplares por entorno natural",
+            color = PdfService.CIELO,
+            kpis = listOf(
+                "Total Asignaciones" to "${datos.size} registros",
+                "Hábitats Ocupados" to "${datos.map { it.nombreHabitat }.distinct().size} hábitats",
+                "Peso Medio Global" to String.format("%.2f kg", pesoPromedio)
+            ),
+            columnas = listOf(
+                PdfService.ColumnaPdf("HÁBITAT", 2.1f, estilo = PdfService.EstiloCelda.NEGRITA),
+                PdfService.ColumnaPdf("CLIMA", 1.4f, estilo = PdfService.EstiloCelda.SUAVE),
+                PdfService.ColumnaPdf("ANIMAL", 2.1f, estilo = PdfService.EstiloCelda.NEGRITA),
+                PdfService.ColumnaPdf("ORIGEN", 1.6f),
+                PdfService.ColumnaPdf("PESO MEDIO", 1.3f, Element.ALIGN_RIGHT),
+                PdfService.ColumnaPdf("INGRESO", 1.5f, Element.ALIGN_CENTER, PdfService.EstiloCelda.SUAVE)
+            ),
+            filas = datos.map {
+                listOf(
+                    it.nombreHabitat, it.clima, it.nombreAnimal, it.origen,
+                    String.format("%.2f kg", it.pesoMedio), it.fechaIngreso
+                )
+            },
+            mensajeVacio = "No hay animales asignados a ningún hábitat actualmente."
+        )
 
         val headers = HttpHeaders()
         headers.add("Content-Disposition", "attachment; filename=informe_animales_habitats.pdf")

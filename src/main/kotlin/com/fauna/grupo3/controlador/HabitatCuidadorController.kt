@@ -7,9 +7,9 @@ package com.fauna.grupo3.controlador
  */
 
 import com.fauna.grupo3.modelo.Cuidador
-import com.fauna.grupo3.modelo.PdfHabitatCuidador
 import com.fauna.grupo3.repositorio.HabitatRepository
 import com.fauna.grupo3.servicio.PdfService
+import com.lowagie.text.Element
 import org.springframework.core.io.InputStreamResource
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
@@ -94,9 +94,14 @@ class HabitatCuidadorController(
         return "redirect:/habitats-cuidadores"
     }
 
-    // 5. DESCARGAR PDF con TODAS las asignaciones hábitat - cuidador
+    // 5. DESCARGAR PDF con TODAS las asignaciones hábitat - cuidador (color coral)
     @GetMapping("/habitats-cuidadores/informe-pdf")
     fun descargarInformePdf(): ResponseEntity<InputStreamResource> {
+        class Fila(
+            val habitat: String, val clima: String, val cuidador: String,
+            val especialidad: String, val tarifa: Double, val turno: String
+        )
+
         val datos = jdbcClient.sql("""
             SELECT h.nombre AS nombre_habitat, h.clima AS clima,
                    c.nombre AS nombre_cuidador, c.especialidad AS especialidad,
@@ -107,17 +112,41 @@ class HabitatCuidadorController(
             ORDER BY h.nombre ASC, c.nombre ASC
         """.trimIndent())
             .query { rs, _ ->
-                PdfHabitatCuidador(
-                    nombreHabitat = rs.getString("nombre_habitat"),
-                    clima = rs.getString("clima"),
-                    nombreCuidador = rs.getString("nombre_cuidador"),
-                    especialidad = rs.getString("especialidad"),
-                    tarifa = rs.getDouble("tarifa"),
-                    turno = rs.getString("turno")
+                Fila(
+                    rs.getString("nombre_habitat"), rs.getString("clima"),
+                    rs.getString("nombre_cuidador"), rs.getString("especialidad"),
+                    rs.getDouble("tarifa"), rs.getString("turno")
                 )
             }.list()
 
-        val pdfStream = pdfService.generarInformeHabitatsCuidadores(datos)
+        val tarifaPromedio = if (datos.isNotEmpty()) datos.sumOf { it.tarifa } / datos.size else 0.0
+
+        val pdfStream = pdfService.generarInforme(
+            etiqueta = "INFORME OFICIAL • PERSONAL Y HÁBITATS",
+            titulo = "Hábitats y Cuidadores",
+            subtitulo = "Cuidadores asignados a cada hábitat, por turno",
+            color = PdfService.CORAL,
+            kpis = listOf(
+                "Total Asignaciones" to "${datos.size} registros",
+                "Hábitats Cubiertos" to "${datos.map { it.habitat }.distinct().size} hábitats",
+                "Tarifa Media" to String.format("%.2f €/h", tarifaPromedio)
+            ),
+            columnas = listOf(
+                PdfService.ColumnaPdf("HÁBITAT", 2.1f, estilo = PdfService.EstiloCelda.NEGRITA),
+                PdfService.ColumnaPdf("CLIMA", 1.4f, estilo = PdfService.EstiloCelda.SUAVE),
+                PdfService.ColumnaPdf("CUIDADOR", 2.1f, estilo = PdfService.EstiloCelda.NEGRITA),
+                PdfService.ColumnaPdf("ESPECIALIDAD", 1.8f),
+                PdfService.ColumnaPdf("TARIFA", 1.3f, Element.ALIGN_RIGHT),
+                PdfService.ColumnaPdf("TURNO", 1.3f, Element.ALIGN_CENTER, PdfService.EstiloCelda.SUAVE)
+            ),
+            filas = datos.map {
+                listOf(
+                    it.habitat, it.clima, it.cuidador, it.especialidad,
+                    String.format("%.2f €/h", it.tarifa), it.turno
+                )
+            },
+            mensajeVacio = "No hay cuidadores asignados a ningún hábitat actualmente."
+        )
 
         val headers = HttpHeaders()
         headers.add("Content-Disposition", "attachment; filename=informe_habitats_cuidadores.pdf")

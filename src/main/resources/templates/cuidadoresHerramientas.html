@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Cuidadores y herramientas</title><link rel="stylesheet" th:href="@{/css/fauna.css}"></head>
-<body data-sec="cuidadores"><header class="bar"><a class="logo" href="/">Fauna</a><nav><a href="/cuidadores">Cuidadores</a><a href="/herramientas">Herramientas</a></nav></header>
+<body data-sec="mango"><header class="bar"><a class="logo" href="/">Fauna</a><nav><a href="/cuidadores">Cuidadores</a><a href="/herramientas">Herramientas</a></nav></header>
 <main class="wrap"><section class="portada"><div><h1>Cuidadores ↔ Herramientas</h1><p class="sub"><span th:text="${relaciones.size()}">0</span> asignaciones registradas</p></div><a href="/cuidadores-herramientas/nuevo" class="btn btn-solid">Añadir relación</a></section>
 <div th:if="${relaciones.size() > 0}" class="tabla-caja"><table><thead><tr><th>Cuidador</th><th>Herramienta</th><th>Horas asignadas</th><th class="acciones">Acciones</th></tr></thead><tbody>
 <tr th:each="rel : ${relaciones}"><td th:text="${rel.nombreCuidador}">Cuidador</td><td th:text="${rel.nombreHerramienta}">Herramienta</td><td th:text="${rel.horas} + ' h'">5 h</td><td class="acciones"><a th:href="@{/cuidadores-herramientas/borrar(idCuidador=${rel.idCuidador},idHerramienta=${rel.idHerramienta})}" class="btn btn-sm btn-peligro" onclick="return confirm('¿Borrar esta asignación?')">Borrar</a></td></tr>

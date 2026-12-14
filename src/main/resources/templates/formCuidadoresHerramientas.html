@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Asignar herramienta</title><link rel="stylesheet" th:href="@{/css/fauna.css}"></head>
-<body data-sec="cuidadores"><header class="bar"><a class="logo" href="/">Fauna</a><nav><a href="/cuidadores">Cuidadores</a><a href="/herramientas">Herramientas</a></nav></header>
+<body data-sec="mango"><header class="bar"><a class="logo" href="/">Fauna</a><nav><a href="/cuidadores">Cuidadores</a><a href="/herramientas">Herramientas</a></nav></header>
 <main class="wrap estrecho"><div class="form-caja"><div class="portada"><h1>Asignar herramienta a cuidador</h1></div><form th:action="@{/cuidadores-herramientas/guardar}" method="post">
 <div class="campo"><label for="idCuidador">Cuidador</label><select id="idCuidador" name="idCuidador" required><option value="" disabled selected>Selecciona un cuidador...</option><option th:each="c : ${cuidadores}" th:value="${c.id_cuidador}" th:text="${c.nombre}">Cuidador</option></select></div>
 <div class="campo"><label for="idHerramienta">Herramienta</label><select id="idHerramienta" name="idHerramienta" required><option value="" disabled selected>Selecciona una herramienta...</option><option th:each="h : ${herramientas}" th:value="${h.id_herramienta}" th:text="${h.nombre}">Herramienta</option></select></div>
