@@ -30,7 +30,7 @@ class VegetacionController(private val vegetacionService: VegetacionService) {
     fun verVegetacion(@PathVariable idVegetacion: Int, model: Model): String {
         val vegetacion = vegetacionService.buscar(idVegetacion) ?: return "errorVegetacion"
         model.addAttribute("vegetacion", vegetacion)
-        return "detalleVegetacion"
+        return "detallesVegetacion"
     }
 
     // 3. FORMULARIO NUEVA VEGETACIÓN (pasa un objeto vacío con ID 0)

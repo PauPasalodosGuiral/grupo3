@@ -37,15 +37,15 @@
             </thead>
             <tbody>
             <tr th:each="vegetacion : ${vegetaciones}">
-                <td th:text="${vegetacion.idVegetacion}">1</td>
+                <td th:text="${vegetacion.id_vegetacion}">1</td>
                 <td th:text="${vegetacion.nombre}">Nombre</td>
                 <td th:text="${vegetacion.tipo}">Árbol</td>
-                <td th:text="${vegetacion.alturaMedia} + ' m'">15 m</td>
-                <td th:text="${vegetacion.coberturaMedia} + ' %'">60 %</td>
+                <td th:text="${vegetacion.altura_media} + ' m'">15 m</td>
+                <td th:text="${vegetacion.cobertura_media} + ' %'">60 %</td>
                 <td class="acciones">
-                    <a th:href="@{/vegetacion/{id}(id=${vegetacion.idVegetacion})}" class="btn btn-sm btn-sec">Detalles</a>
-                    <a th:href="@{/vegetaciones/editar/{id}(id=${vegetacion.idVegetacion})}" class="btn btn-sm">Editar</a>
-                    <a th:href="@{/vegetaciones/borrar/{id}(id=${vegetacion.idVegetacion})}" class="btn btn-sm btn-peligro"
+                    <a th:href="@{/vegetacion/{id}(id=${vegetacion.id_vegetacion})}" class="btn btn-sm btn-sec">Detalles</a>
+                    <a th:href="@{/vegetaciones/editar/{id}(id=${vegetacion.id_vegetacion})}" class="btn btn-sm">Editar</a>
+                    <a th:href="@{/vegetaciones/borrar/{id}(id=${vegetacion.id_vegetacion})}" class="btn btn-sm btn-peligro"
                        onclick="return confirm('¿Estás seguro de borrar esta vegetación?')">Borrar</a>
                 </td>
             </tr>

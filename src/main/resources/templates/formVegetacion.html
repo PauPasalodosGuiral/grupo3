@@ -21,7 +21,7 @@
         </div>
         <form th:action="@{/vegetaciones/guardar}" th:object="${vegetacion}" method="post">
             <!-- id_vegetacion -->
-            <input type="hidden" th:field="*{idVegetacion}">
+            <input type="hidden" th:field="*{id_vegetacion}">
 
             <!-- nombre -->
             <div class="campo">
@@ -37,14 +37,14 @@
 
             <!-- altura_media -->
             <div class="campo">
-                <label for="alturaMedia">Altura media (m)</label>
-                <input type="number" min="0" th:field="*{alturaMedia}" required>
+                <label for="altura_media">Altura media (m)</label>
+                <input type="number" min="0" th:field="*{altura_media}" required>
             </div>
 
             <!-- cobertura_media -->
             <div class="campo">
-                <label for="coberturaMedia">Cobertura media (%)</label>
-                <input type="number" step="0.1" min="0" max="100" th:field="*{coberturaMedia}" required>
+                <label for="cobertura_media">Cobertura media (%)</label>
+                <input type="number" step="0.1" min="0" max="100" th:field="*{cobertura_media}" required>
             </div>
 
             <!-- foto (opcional) -->

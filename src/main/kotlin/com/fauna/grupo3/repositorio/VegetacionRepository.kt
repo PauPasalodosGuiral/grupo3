@@ -8,7 +8,6 @@ package com.fauna.grupo3.repositorio
 
 import com.fauna.grupo3.modelo.Vegetacion
 import org.springframework.jdbc.core.simple.JdbcClient
-import org.springframework.jdbc.support.GeneratedKeyHolder
 import org.springframework.stereotype.Repository
 
 @Repository
@@ -40,21 +39,19 @@ class VegetacionRepository(private val jdbcClient: JdbcClient) {
             .orElse(null)
     }
 
-    // 3. INSERT: Crear nueva vegetación (devuelve el objeto con el ID generado)
-    fun crear(vegetacion: Vegetacion): Vegetacion {
+    // 3. INSERT: Crear nueva vegetación
+    fun crear(vegetacion: Vegetacion): Int {
         val sql = """
             INSERT INTO vegetacion (nombre, tipo, altura_media, cobertura_media, foto)
             VALUES (:nombre, :tipo, :altura_media, :cobertura_media, :foto)
         """
-        val keyHolder = GeneratedKeyHolder()
-        jdbcClient.sql(sql)
+        return jdbcClient.sql(sql)
             .param("nombre", vegetacion.nombre)
             .param("tipo", vegetacion.tipo)
             .param("altura_media", vegetacion.altura_media)
             .param("cobertura_media", vegetacion.cobertura_media)
             .param("foto", vegetacion.foto?.ifBlank { null })
-            .update(keyHolder)
-        return vegetacion.copy(id_vegetacion =  keyHolder.key?.toInt() ?: 0)
+            .update()
     }
 
     // 4. UPDATE: Modificar una vegetación existente

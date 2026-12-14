@@ -22,12 +22,12 @@
         </div>
         <dl class="datos">
             <div><dt>Tipo</dt><dd><span th:text="${vegetacion.tipo}">Árbol</span></dd></div>
-            <div><dt>Altura media</dt><dd><span th:text="${vegetacion.alturaMedia}">15</span><small>m</small></dd></div>
-            <div><dt>Cobertura media</dt><dd><span th:text="${vegetacion.coberturaMedia}">60.0</span><small>%</small></dd></div>
+            <div><dt>Altura media</dt><dd><span th:text="${vegetacion.altura_media}">15</span><small>m</small></dd></div>
+            <div><dt>Cobertura media</dt><dd><span th:text="${vegetacion.cobertura_media}">60.0</span><small>%</small></dd></div>
         </dl>
         <div class="ficha-pie">
             <a href="/vegetaciones" class="btn">Volver al listado</a>
-            <a th:href="@{/vegetaciones/editar/{id}(id=${vegetacion.idVegetacion})}" class="btn btn-solid">Editar</a>
+            <a th:href="@{/vegetaciones/editar/{id}(id=${vegetacion.id_vegetacion})}" class="btn btn-solid">Editar</a>
         </div>
     </article>
 </main>
