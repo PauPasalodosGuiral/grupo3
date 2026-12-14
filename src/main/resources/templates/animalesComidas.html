@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght,wdth@12..96,700..800,75..100&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/fauna.css}">
 </head>
-<body class="panel-coral">
+<body data-sec="coral">
 <header class="bar">
     <a class="logo" href="/">Fauna</a>
     <nav aria-label="Secciones">
@@ -25,9 +25,11 @@
     <section class="portada">
         <div>
             <h1>Animales ↔ Comidas</h1>
-            <p class="sub"><span th:text="${relaciones.size()}">0</span> raciones registradas</p>
+            <p class="sub"><span th:text="${relaciones.size()}">0</span> relaciones registradas</p>
         </div>
-        <a href="/animales-comidas/nuevo" class="btn btn-solid">Añadir relación</a>
+        <div style="display: flex; gap: 10px;">
+            <a href="/animales-comidas/nuevo" class="btn btn-solid">Añadir relación</a>
+        </div>
     </section>
 
     <div th:if="${relaciones.size() > 0}" class="tabla-caja">
@@ -36,7 +38,6 @@
             <tr>
                 <th>Animal</th>
                 <th>Comida</th>
-                <th>Descripción</th>
                 <th>Cantidad diaria</th>
                 <th class="acciones">Acciones</th>
             </tr>
@@ -44,13 +45,12 @@
             <tbody>
             <tr th:each="rel : ${relaciones}">
                 <td th:text="${rel.nombreAnimal}">León</td>
-                <td th:text="${rel.nombreComida}">Carne fresca</td>
-                <td th:text="${rel.descripcionComida}">Ternera troceada</td>
-                <td th:text="${rel.cantidadDiaria} + ' uds'">4 uds</td>
+                <td th:text="${rel.nombreComida}">Carne</td>
+                <td th:text="${#numbers.formatDecimal(rel.cantidadDiaria, 1, 2)} + ' kg'">2.50 kg</td>
                 <td class="acciones">
                     <a th:href="@{/animales-comidas/borrar(idAnimal=${rel.idAnimal}, idComida=${rel.idComida})}"
                        class="btn btn-sm btn-peligro"
-                       onclick="return confirm('¿Estás seguro de quitar esta comida al animal?')">Borrar</a>
+                       onclick="return confirm('¿Quitar esta comida del animal?')">Borrar</a>
                 </td>
             </tr>
             </tbody>
@@ -58,11 +58,11 @@
     </div>
 
     <div th:unless="${relaciones.size() > 0}" class="vacio">
-        No se han encontrado comidas asignadas a animales en el sistema.
+        No hay comidas asignadas a animales en el sistema.
     </div>
 
     <div class="pie">
-        <a href="/menu.html" class="btn">Volver al menú</a>
+        <a href="/pau.html" class="btn">Volver a Pau</a>
     </div>
 </main>
 </body>
