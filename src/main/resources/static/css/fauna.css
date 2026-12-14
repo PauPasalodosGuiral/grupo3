@@ -8,10 +8,16 @@
     --papel: #f7faf1;
     --tinta: #12261b;
     --tinta-suave: #4a5e50;
-    --mango: #ffb81f;
-    --laguna: #35c9b8;
-    --hibisco: #ff6b96;
+    --mango: #ffa200;
+    --laguna: #00c4b0;
+    --hibisco: #ff2d78;
     --alerta: #d62f3f;
+    --azul: #2563ff;
+    --verde: #1fc23a;
+    --violeta: #8a2be2;
+    --coral: #ff3b1f;
+    --cielo: #00a2ff;
+    --lima: #a6e000;
 
     --sec: var(--mango);
     --radio: 22px;
@@ -21,10 +27,36 @@
     --f-texto: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-body[data-sec="animales"]   { --sec: var(--mango); }
-body[data-sec="habitats"]   { --sec: var(--laguna); }
-body[data-sec="cuidadores"] { --sec: var(--hibisco); }
-body[data-sec="herramientas"] { --sec: var(--laguna); }
+body[data-sec="animales"], .panel-animales, .panel-pau                 { --sec: var(--mango); }
+body[data-sec="habitats"], .panel-habitats, .panel-jonathan             { --sec: var(--laguna); }
+body[data-sec="cuidadores"], .panel-cuidadores, .panel-izan             { --sec: var(--hibisco); }
+body[data-sec="herramientas"], .panel-herramientas                      { --sec: var(--azul); }
+body[data-sec="comidas"], .panel-comidas                                { --sec: var(--violeta); }
+body[data-sec="vegetaciones"], .panel-vegetacion                        { --sec: var(--verde); }
+.panel-coral { --sec: var(--coral); } .panel-cielo { --sec: var(--cielo); }
+.panel-violeta { --sec: var(--violeta); } .panel-lima { --sec: var(--lima); }
+.panel-mango { --sec: var(--mango); }
+
+/* Cada enlace del menú lleva siempre el color de su sección */
+.bar nav a[href="/animales"]      { --c: var(--mango); }
+.bar nav a[href="/habitats"]      { --c: var(--laguna); }
+.bar nav a[href="/cuidadores"]    { --c: var(--hibisco); }
+.bar nav a[href="/herramientas"]  { --c: var(--azul); }
+.bar nav a[href="/vegetaciones"]  { --c: var(--verde); }
+.bar nav a[href="/comidas"]       { --c: var(--violeta); }
+.bar nav a[href] { background: var(--c, var(--sec)); border-color: var(--tinta); }
+.bar nav a[href="/habitats"], .bar nav a[href="/cuidadores"], .bar nav a[href="/herramientas"],
+.bar nav a[href="/vegetaciones"], .bar nav a[href="/comidas"] { color: var(--tinta); }
+.bar nav a[href="/herramientas"], .bar nav a[href="/comidas"] { color: #fff; }
+.bar nav a[aria-current="page"] { box-shadow: 3px 3px 0 var(--tinta); }
+
+/* Los nombres también llevan el color: texto de color sobre pastilla oscura */
+.panel h2, .portada h1, .menu-titulo .nombre {
+    background: var(--tinta); color: var(--sec);
+    display: inline; padding: .02em .22em; border-radius: .18em;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.portada h1 { line-height: 1.15; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -78,10 +110,6 @@ a { color: inherit; }
     border: 2.5px solid transparent;
 }
 .bar nav a:hover { border-color: var(--tinta); }
-.bar nav a[aria-current="page"] {
-    background: var(--sec);
-    border-color: var(--tinta);
-}
 
 /* ---------- Contenedor ---------- */
 .wrap {
@@ -184,11 +212,11 @@ th {
     padding: 1rem 1.25rem;
     border-bottom: var(--borde);
     white-space: nowrap;
-    background: color-mix(in srgb, var(--sec) 35%, var(--papel));
+    background: color-mix(in srgb, var(--sec) 75%, var(--papel));
 }
 td { padding: .95rem 1.25rem; border-bottom: 1.5px solid rgba(18, 38, 27, .16); vertical-align: middle; }
 tbody tr:last-child td { border-bottom: 0; }
-tbody tr:hover td { background: color-mix(in srgb, var(--sec) 18%, var(--papel)); }
+tbody tr:hover td { background: color-mix(in srgb, var(--sec) 40%, var(--papel)); }
 td:first-child { color: var(--tinta-suave); font-variant-numeric: tabular-nums; width: 3.5rem; }
 td:nth-child(2) { font-family: var(--f-display); font-weight: 700; font-size: 1.15rem; letter-spacing: -0.01em; }
 .acciones { text-align: right; white-space: nowrap; }
@@ -374,12 +402,11 @@ th.acciones { text-align: right; }
 }
 .panel .ir { display: inline-block; }
 .panel .creador { margin-top: .9rem; font-size: .95rem; font-weight: 600; color: var(--tinta); }
-.panel-animales   { --sec: var(--mango); }
-.panel-habitats   { --sec: var(--laguna); }
-.panel-cuidadores { --sec: var(--hibisco); }
-.panel-herramientas { --sec: var(--mango); }
 
 @media (max-width: 560px) {
     .datos > div { border-right: 0; border-bottom: 1.5px solid rgba(18, 38, 27, .16); }
     .datos > div:last-child { border-bottom: 0; }
 }
+
+.grupo-titulo { margin: 2.2rem 0 1rem; font-size: 1.4rem; }
+.grupo-titulo:first-of-type { margin-top: 1rem; }

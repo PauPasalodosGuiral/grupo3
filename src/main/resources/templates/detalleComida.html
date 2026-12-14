@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalles de la comida</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght,wdth@12..96,700..800,75..100&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/fauna.css}">
+</head>
+<body data-sec="comidas">
+<header class="bar">
+    <a class="logo" href="/">Fauna</a>
+    <nav aria-label="Secciones"><a href="/animales">Animales</a><a href="/comidas" aria-current="page">Comidas</a><a href="/habitats">Hábitats</a><a href="/vegetaciones">Vegetación</a><a href="/cuidadores">Cuidadores</a><a href="/herramientas">Herramientas</a></nav>
+</header>
+<main class="wrap estrecho">
+    <article class="ficha">
+        <div class="portada">
+            <h1 th:text="${comida.nombre}">Nombre</h1>
+            <div class="sello" aria-hidden="true">🍖</div>
+        </div>
+        <dl class="datos">
+            <div><dt>Descripción</dt><dd><span th:text="${comida.descripcion}">Descripción</span></dd></div>
+            <div><dt>Cantidad de unidades</dt><dd><span th:text="${comida.cantidad_unidades}">40</span><small>uds</small></dd></div>
+            <div><dt>Precio por unidad</dt><dd><span th:text="${comida.precio_unidad}">25.0</span><small>€</small></dd></div>
+        </dl>
+        <div class="ficha-pie">
+            <a href="/comidas" class="btn">Volver al listado</a>
+            <a th:href="@{/comidas/editar/{id}(id=${comida.id_comida})}" class="btn btn-solid">Editar</a>
+        </div>
+    </article>
+</main>
+</body>
+</html>
