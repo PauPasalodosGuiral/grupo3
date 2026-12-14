@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asignar Comida a Animal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght,wdth@12..96,700..800,75..100&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/fauna.css}">
+</head>
+<body data-sec="animales">
+<header class="bar">
+    <a class="logo" href="/">Fauna</a>
+    <nav aria-label="Secciones">
+        <a href="/animales">Animales</a>
+        <a href="/comidas">Comidas</a>
+        <a href="/habitats">Hábitats</a>
+        <a href="/vegetaciones">Vegetación</a>
+        <a href="/cuidadores">Cuidadores</a>
+        <a href="/herramientas">Herramientas</a>
+    </nav>
+</header>
+<main class="wrap estrecho">
+    <div class="form-caja">
+        <div class="portada">
+            <h1>Asignar comida a animal</h1>
+        </div>
+        <form th:action="@{/animales-comidas/guardar}" method="post">
+            <div class="campo">
+                <label for="idAnimal">Animal</label>
+                <select id="idAnimal" name="idAnimal" required>
+                    <option value="" disabled selected>Selecciona un animal...</option>
+                    <option th:each="a : ${animales}"
+                            th:value="${a.id_animal}"
+                            th:text="${a.nombre}">
+                        León
+                    </option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="idComida">Comida</label>
+                <select id="idComida" name="idComida" required>
+                    <option value="" disabled selected>Selecciona una comida...</option>
+                    <option th:each="c : ${comidas}"
+                            th:value="${c.id_comida}"
+                            th:text="${c.nombre} + ' (' + ${c.precio_unidad} + ' €)'">
+                        Carne fresca
+                    </option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="cantidadDiaria">Cantidad diaria (unidades)</label>
+                <input type="number" id="cantidadDiaria" name="cantidadDiaria" min="1" required>
+            </div>
+
+            <div class="form-acciones">
+                <a href="/animales-comidas" class="btn">Cancelar</a>
+                <button type="submit" class="btn btn-solid">Guardar relación</button>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

@@ -82,4 +82,54 @@ class ComidaRepository(private val jdbcClient: JdbcClient) {
             .param("id", idComida)
             .update()
     }
+
+    data class RelacionAnimalComida(
+        val idAnimal: Int,
+        val idComida: Int,
+        val nombreAnimal: String,
+        val nombreComida: String,
+        val descripcionComida: String,
+        val cantidadDiaria: Int
+    )
+
+    fun listarRelacionesAnimalesComidas(): List<RelacionAnimalComida> {
+        val sql = """
+            SELECT 
+                ac.id_animal AS id_animal,
+                ac.id_comida AS id_comida,
+                a.nombre AS nombre_animal,
+                c.nombre AS nombre_comida,
+                c.descripcion AS descripcion_comida,
+                ac.cantidad_diaria AS cantidad_diaria
+            FROM animales_comidas ac
+            JOIN animales a ON ac.id_animal = a.id_animal
+            JOIN comidas c ON ac.id_comida = c.id_comida
+            ORDER BY a.nombre ASC, c.nombre ASC
+        """.trimIndent()
+
+        return jdbcClient.sql(sql)
+            .query(RelacionAnimalComida::class.java)
+            .list()
+            .filterNotNull()
+    }
+
+    fun asignarComidaAAnimal(idAnimal: Int, idComida: Int, cantidadDiaria: Int) {
+        val sql = """
+            INSERT OR REPLACE INTO animales_comidas (id_animal, id_comida, cantidad_diaria)
+            VALUES (:idAnimal, :idComida, :cantidadDiaria)
+        """.trimIndent()
+        jdbcClient.sql(sql)
+            .param("idAnimal", idAnimal)
+            .param("idComida", idComida)
+            .param("cantidadDiaria", cantidadDiaria)
+            .update()
+    }
+
+    fun quitarComidaDeAnimal(idAnimal: Int, idComida: Int) {
+        val sql = "DELETE FROM animales_comidas WHERE id_animal = :idAnimal AND id_comida = :idComida"
+        jdbcClient.sql(sql)
+            .param("idAnimal", idAnimal)
+            .param("idComida", idComida)
+            .update()
+    }
 }
