@@ -12,7 +12,7 @@
 <body data-sec="cuidadores">
 <header class="bar">
     <a class="logo" href="/">Fauna</a>
-    <nav aria-label="Secciones"><a href="/animales">Animales</a><a href="/habitats">Hábitats</a><a href="/cuidadores" aria-current="page">Cuidadores</a></nav>
+    <nav aria-label="Secciones"><a href="/animales">Animales</a><a href="/habitats">Hábitats</a><a href="/cuidadores" aria-current="page">Cuidadores</a><a href="/herramientas">Herramientas</a></nav>
 </header>
 <main class="wrap estrecho">
     <article class="ficha">
@@ -27,7 +27,7 @@
         </dl>
         <div class="ficha-pie">
             <a href="/cuidadores" class="btn">Volver al listado</a>
-            <a th:href="@{/cuidadores/editar/{id}(id=${cuidador.id})}" class="btn btn-solid">Editar</a>
+            <a th:href="@{/cuidadores/editar/{id}(id=${cuidador.id_cuidador})}" class="btn btn-solid">Editar</a>
         </div>
     </article>
 </main>

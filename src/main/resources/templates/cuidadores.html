@@ -12,7 +12,7 @@
 <body data-sec="cuidadores">
 <header class="bar">
     <a class="logo" href="/">Fauna</a>
-    <nav aria-label="Secciones"><a href="/animales">Animales</a><a href="/habitats">Hábitats</a><a href="/cuidadores" aria-current="page">Cuidadores</a></nav>
+    <nav aria-label="Secciones"><a href="/animales">Animales</a><a href="/habitats">Hábitats</a><a href="/cuidadores" aria-current="page">Cuidadores</a><a href="/herramientas">Herramientas</a></nav>
 </header>
 <main class="wrap">
     <section class="portada">
@@ -37,15 +37,15 @@
             </thead>
             <tbody>
             <tr th:each="cuidador : ${cuidadores}">
-                <td th:text="${cuidador.id}">1</td>
+                <td th:text="${cuidador.id_cuidador}">1</td>
                 <td th:text="${cuidador.nombre}">Nombre</td>
                 <td th:text="${cuidador.especialidad}">Felinos</td>
                 <td th:text="${cuidador.experiencia} + ' años'">5 años</td>
                 <td th:text="${cuidador.tarifa} + ' €/h'">20 €/h</td>
                 <td class="acciones">
-                    <a th:href="@{/cuidador/{id}(id=${cuidador.id})}" class="btn btn-sm btn-sec">Detalles</a>
-                    <a th:href="@{/cuidadores/editar/{id}(id=${cuidador.id})}" class="btn btn-sm">Editar</a>
-                    <a th:href="@{/cuidadores/borrar/{id}(id=${cuidador.id})}" class="btn btn-sm btn-peligro"
+                    <a th:href="@{/cuidador/{id}(id=${cuidador.id_cuidador})}" class="btn btn-sm btn-sec">Detalles</a>
+                    <a th:href="@{/cuidadores/editar/{id}(id=${cuidador.id_cuidador})}" class="btn btn-sm">Editar</a>
+                    <a th:href="@{/cuidadores/borrar/{id}(id=${cuidador.id_cuidador})}" class="btn btn-sm btn-peligro"
                        onclick="return confirm('¿Estás seguro de borrar este cuidador?')">Borrar</a>
                 </td>
             </tr>

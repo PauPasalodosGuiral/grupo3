@@ -24,6 +24,7 @@
 body[data-sec="animales"]   { --sec: var(--mango); }
 body[data-sec="habitats"]   { --sec: var(--laguna); }
 body[data-sec="cuidadores"] { --sec: var(--hibisco); }
+body[data-sec="herramientas"] { --sec: var(--laguna); }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -376,6 +377,7 @@ th.acciones { text-align: right; }
 .panel-animales   { --sec: var(--mango); }
 .panel-habitats   { --sec: var(--laguna); }
 .panel-cuidadores { --sec: var(--hibisco); }
+.panel-herramientas { --sec: var(--mango); }
 
 @media (max-width: 560px) {
     .datos > div { border-right: 0; border-bottom: 1.5px solid rgba(18, 38, 27, .16); }
