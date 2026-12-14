@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Herramientas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght,wdth@12..96,700..800,75..100&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/fauna.css}">
+</head>
+<body data-sec="herramientas">
+<header class="bar">
+    <a class="logo" href="/">Fauna</a>
+    <nav aria-label="Secciones"><a href="/animales">Animales</a><a href="/habitats">Hábitats</a><a href="/cuidadores">Cuidadores</a><a href="/herramientas" aria-current="page">Herramientas</a></nav>
+</header>
+<main class="wrap">
+    <section class="portada">
+        <div>
+            <h1>Catálogo de herramientas</h1>
+            <p class="sub"><span th:text="${herramientas.size()}">0</span> registrados</p>
+        </div>
+        <a href="/herramientas/nueva" class="btn btn-solid">Añadir herramienta</a>
+    </section>
+
+    <div th:if="${herramientas.size() > 0}" class="tabla-caja">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Tipo</th>
+                <th>Horas disponibles</th>
+                <th>Precio</th>
+                <th class="acciones">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="herramienta : ${herramientas}">
+                <td th:text="${herramienta.id_herramienta}">1</td>
+                <td th:text="${herramienta.nombre}">Nombre</td>
+                <td th:text="${herramienta.tipo}">Manual</td>
+                <td th:text="${herramienta.horas_Disponibles} + ' h'">40 h</td>
+                <td th:text="${herramienta.precio} + ' €'">25.0 €</td>
+                <td class="acciones">
+                    <a th:href="@{/herramienta/{id}(id=${herramienta.id_herramienta})}" class="btn btn-sm btn-sec">Detalles</a>
+                    <a th:href="@{/herramientas/editar/{id}(id=${herramienta.id_herramienta})}" class="btn btn-sm">Editar</a>
+                    <a th:href="@{/herramientas/borrar/{id}(id=${herramienta.id_herramienta})}" class="btn btn-sm btn-peligro"
+                       onclick="return confirm('¿Estás seguro de borrar esta herramienta?')">Borrar</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div th:unless="${herramientas.size() > 0}" class="vacio">
+        No se han encontrado herramientas registradas en el sistema.
+    </div>
+
+    <div class="pie">
+        <a href="/menu.html" class="btn">Volver al menú</a>
+    </div>
+</main>
+</body>
+</html>

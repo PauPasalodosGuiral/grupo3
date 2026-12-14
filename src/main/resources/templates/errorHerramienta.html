@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Herramienta no encontrada</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght,wdth@12..96,700..800,75..100&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/fauna.css}">
+</head>
+<body data-sec="herramientas">
+<header class="bar">
+    <a class="logo" href="/">Fauna</a>
+    <nav aria-label="Secciones"><a href="/animales">Animales</a><a href="/habitats">Hábitats</a><a href="/cuidadores">Cuidadores</a><a href="/herramientas" aria-current="page">Herramientas</a></nav>
+</header>
+<main class="wrap estrecho">
+    <div class="error-caja" role="alert">
+        <h1>Herramienta no encontrada</h1>
+        <p>La herramienta que estás buscando no existe.</p>
+        <a th:href="@{/herramientas}" class="btn btn-solid">Volver a la lista de herramientas</a>
+    </div>
+</main>
+</body>
+</html>
