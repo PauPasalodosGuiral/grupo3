@@ -7,6 +7,7 @@ package com.fauna.grupo3.servicio
  */
 
 import com.fauna.grupo3.modelo.Habitat
+import com.fauna.grupo3.modelo.PdfAnimalEnHabitat
 import com.fauna.grupo3.repositorio.HabitatRepository
 import org.springframework.stereotype.Service
 
@@ -27,5 +28,8 @@ class HabitatService(private val habitatRepository: HabitatRepository) {
 
     fun borrar(id: Int) {
         habitatRepository.borrarPorId(id)
+    }
+    fun obtenerAnimalesDeUnHabitat(idHabitat: Int): List<PdfAnimalEnHabitat> {
+        return habitatRepository.obtenerAnimalesHabitat(idHabitat)
     }
 }

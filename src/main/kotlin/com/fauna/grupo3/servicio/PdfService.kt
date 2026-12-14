@@ -1,0 +1,144 @@
+package com.fauna.grupo3.servicio
+
+import com.fauna.grupo3.modelo.PdfAnimalEnHabitat
+import com.lowagie.text.*
+import com.lowagie.text.pdf.PdfPCell
+import com.lowagie.text.pdf.PdfPTable
+import com.lowagie.text.pdf.PdfWriter
+import org.springframework.core.io.ClassPathResource
+import org.springframework.stereotype.Service
+import java.awt.Color
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+
+@Service
+class PdfService {
+
+    fun generarInformeAnimalesHabitat(lista: List<PdfAnimalEnHabitat>): ByteArrayInputStream {
+        val document = Document(PageSize.A4)
+        val out = ByteArrayOutputStream()
+
+        try {
+            PdfWriter.getInstance(document, out)
+            document.open()
+
+            // 1. FUENTES Y COLORES
+            val colorPrincipal = Color(45, 75, 45)
+            val fuenteTitulo = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18f, colorPrincipal)
+            val fuenteSubtitulo = FontFactory.getFont(FontFactory.HELVETICA, 11f, Color.DARK_GRAY)
+            val fuenteCabecera = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10f, Color.WHITE)
+            val fuenteCelda = FontFactory.getFont(FontFactory.HELVETICA, 9f, Color.BLACK)
+
+            // 2. ENCABEZADO CON IMAGEN + TÍTULO
+            val tablaCabecera = PdfPTable(2)
+            tablaCabecera.widthPercentage = 100f
+            tablaCabecera.setWidths(floatArrayOf(1.2f, 4f))
+            tablaCabecera.setSpacingAfter(15f)
+
+            val celdaImagen = PdfPCell()
+            celdaImagen.border = Rectangle.NO_BORDER
+            celdaImagen.verticalAlignment = Element.ALIGN_MIDDLE
+            celdaImagen.horizontalAlignment = Element.ALIGN_LEFT
+
+            try {
+                val recursoImagen = ClassPathResource("static/fotos/logo.jpg")
+                val logo = Image.getInstance(recursoImagen.inputStream.readAllBytes())
+                logo.scaleToFit(70f, 70f)
+                celdaImagen.addElement(logo)
+            } catch (ex: Exception) {
+                // Si no existe el logo, continúa sin romper el PDF
+            }
+            tablaCabecera.addCell(celdaImagen)
+
+            val celdaTitulo = PdfPCell()
+            celdaTitulo.border = Rectangle.NO_BORDER
+            celdaTitulo.verticalAlignment = Element.ALIGN_MIDDLE
+
+            val titulo = Paragraph("LISTADO DE FAUNA POR HÁBITAT", fuenteTitulo)
+            titulo.alignment = Element.ALIGN_LEFT
+            celdaTitulo.addElement(titulo)
+
+            val infoHabitat = if (lista.isNotEmpty()) "${lista[0].nombreHabitat} (Clima: ${lista[0].clima})" else "Sin registros"
+            val subtitulo = Paragraph("Hábitat: $infoHabitat", fuenteSubtitulo)
+            subtitulo.alignment = Element.ALIGN_LEFT
+            subtitulo.spacingBefore = 4f
+            celdaTitulo.addElement(subtitulo)
+
+            tablaCabecera.addCell(celdaTitulo)
+            document.add(tablaCabecera)
+
+            // 3. TABLA CON 5 COLUMNAS
+            val tabla = PdfPTable(5)
+            tabla.widthPercentage = 100f
+            tabla.setWidths(floatArrayOf(2.3f, 2.1f, 1.5f, 1.6f, 1.8f))
+
+            val columnas = listOf(
+                "Animal" to Element.ALIGN_LEFT,
+                "Origen" to Element.ALIGN_LEFT,
+                "Esp. Vida" to Element.ALIGN_RIGHT,
+                "Peso Medio" to Element.ALIGN_RIGHT,
+                "Fecha Ingreso" to Element.ALIGN_CENTER
+            )
+            val colorCabecera = Color(67, 110, 67)
+
+            for ((nombreColumna, alineacion) in columnas) {
+                val celda = PdfPCell(Phrase(nombreColumna, fuenteCabecera))
+                celda.backgroundColor = colorCabecera
+                celda.horizontalAlignment = alineacion
+                celda.verticalAlignment = Element.ALIGN_MIDDLE
+                celda.setPadding(6f)
+                tabla.addCell(celda)
+            }
+
+            // 4. INSERTAR LOS DATOS
+            var sumaPesos = 0.0
+
+            for (item in lista) {
+                val celdaNombre = PdfPCell(Phrase(item.nombreAnimal, fuenteCelda))
+                celdaNombre.setPadding(5f)
+                tabla.addCell(celdaNombre)
+
+                val celdaOrigen = PdfPCell(Phrase(item.origen, fuenteCelda))
+                celdaOrigen.setPadding(5f)
+                tabla.addCell(celdaOrigen)
+
+                val celdaVida = PdfPCell(Phrase("${item.esperanzaVida} años", fuenteCelda))
+                celdaVida.horizontalAlignment = Element.ALIGN_RIGHT
+                celdaVida.setPadding(5f)
+                tabla.addCell(celdaVida)
+
+                val celdaPeso = PdfPCell(Phrase(String.format("%.2f kg", item.pesoMedio), fuenteCelda))
+                celdaPeso.horizontalAlignment = Element.ALIGN_RIGHT
+                celdaPeso.setPadding(5f)
+                tabla.addCell(celdaPeso)
+
+                val celdaFecha = PdfPCell(Phrase(item.fechaIngreso, fuenteCelda))
+                celdaFecha.horizontalAlignment = Element.ALIGN_CENTER
+                celdaFecha.setPadding(5f)
+                tabla.addCell(celdaFecha)
+
+                sumaPesos += item.pesoMedio
+            }
+
+            document.add(tabla)
+
+            // 5. RESUMEN / TOTALES AL PIE
+            val totalAnimales = lista.size
+            val pesoPromedioGlobal = if (totalAnimales > 0) sumaPesos / totalAnimales else 0.0
+            val textoResumen = "\nTotal de animales registrados: $totalAnimales  |  Peso promedio: ${String.format("%.2f kg", pesoPromedioGlobal)}"
+
+            val resumen = Paragraph(
+                textoResumen,
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11f, colorPrincipal)
+            )
+            resumen.alignment = Element.ALIGN_RIGHT
+            document.add(resumen)
+
+            document.close()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
+        return ByteArrayInputStream(out.toByteArray())
+    }
+}
